@@ -45,6 +45,10 @@ jobs:
         run: node hesap/test/cihaz-test.cjs cikti
       - name: Tuş gecikmesi (4 kat yavaş işlemci)
         run: node hesap/test/hiz-test.cjs | tee cikti/hiz.txt
+      - name: Yılbaşı teması (kar, ışıklar, süsler) — cihaz boyutları ve tuş gecikmesi
+        run: |
+          TEMA=yilbasi node hesap/test/cihaz-test.cjs cikti
+          TEMA=yilbasi node hesap/test/hiz-test.cjs | tee cikti/hiz-yilbasi.txt
       - name: Gerçek fotoğraf okuyucu
         timeout-minutes: 15
         run: node hesap/test/okuyucu-test.cjs cikti

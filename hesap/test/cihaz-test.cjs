@@ -5,6 +5,8 @@ const { chromium } = require('playwright');
 const fs = require('node:fs'), path = require('node:path');
 const { sun, cdnYerel } = require('./sunucu.cjs');
 const out = process.argv[2] || path.join(__dirname, 'ekran');
+// TEMA=yilbasi ile aynı denetimler yılbaşı temasında (kar, ışıklar, süsler varken) yapılır
+const tema = process.env.TEMA || '', ek = tema ? '&tema=' + tema : '', onEk = tema ? tema + '-' : '';
 fs.mkdirSync(out, { recursive: true });
 const CIHAZLAR = [
   ['telefon', 390, 844, true], ['kucuk-telefon', 375, 667, true], ['telefon-yatay', 844, 390, true],
@@ -19,7 +21,7 @@ let hata = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if 
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: dokunmatik && w < 1000, hasTouch: dokunmatik });
     await cdnYerel(ctx);
     const page = await ctx.newPage(); const err = []; page.on('pageerror', (e) => err.push(e.message));
-    await page.goto(sunucu.adres + '?guncel');
+    await page.goto(sunucu.adres + '?guncel' + ek);
     await page.waitForFunction(() => window.hesap && customElements.get('math-field'));
     await page.waitForTimeout(500);
     const olc = () => page.evaluate(() => {
@@ -37,7 +39,7 @@ let hata = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if 
     ok(o.yanaTasma <= 0, `${ad}: yana taşma yok (${o.yanaTasma})`);
     ok(o.tusAlt <= h + 0.5 && o.tusSag <= w + 0.5, `${ad}: bütün tuşlar ekranda (alt ${Math.round(o.tusAlt)}/${h}, sağ ${Math.round(o.tusSag)}/${w})`);
     ok(o.enKucuk >= 32, `${ad}: tuşlar parmakla basılacak kadar büyük (en küçük kenar ${Math.round(o.enKucuk)} px)`);
-    await page.screenshot({ path: path.join(out, `cihaz-${ad}-1-tuslar.png`) });
+    await page.screenshot({ path: path.join(out, `${onEk}cihaz-${ad}-1-tuslar.png`) });
     // fonksiyon çöz
     await page.evaluate(() => { window.hesap.mf.value = 'f(x)=x^{3}-3x'; window.hesap.coz(); });
     await page.waitForTimeout(700);
@@ -49,7 +51,7 @@ let hata = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if 
     } else ok(!o.kapali || !o.acDugmesi, `${ad}: yan yana düzende tuşlar açık kalıyor`);
     const g = await page.evaluate(() => { const c = document.querySelector('.hm-grafik canvas'); const r = c.getBoundingClientRect(); return { w: r.width, h: r.height, sag: r.right }; });
     ok(g.h >= 160 && g.sag <= w + 0.5, `${ad}: grafik görünür ve sığıyor (${Math.round(g.w)}×${Math.round(g.h)})`);
-    await page.screenshot({ path: path.join(out, `cihaz-${ad}-2-grafik.png`) });
+    await page.screenshot({ path: path.join(out, `${onEk}cihaz-${ad}-2-grafik.png`) });
     if (telefonDikey) {
       await page.click('.hm-tus-ac');
       await page.waitForTimeout(300);

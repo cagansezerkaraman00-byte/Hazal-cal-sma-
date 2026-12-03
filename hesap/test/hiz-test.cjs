@@ -8,7 +8,7 @@ const { sun, cdnYerel } = require('./sunucu.cjs');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await cdnYerel(ctx);
   const page = await ctx.newPage();
-  await page.goto(sunucu.adres + '?guncel');
+  await page.goto(sunucu.adres + '?guncel' + (process.env.TEMA ? '&tema=' + process.env.TEMA : '')); // TEMA=yilbasi: kar yağarken
   await page.waitForFunction(() => window.hesap && customElements.get('math-field'));
   await page.waitForTimeout(500);
   const cdp = await ctx.newCDPSession(page);

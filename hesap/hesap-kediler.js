@@ -85,6 +85,14 @@
     p: '#ff9db3', P: '#e9789a', e: '#9be36a', E: '#5fae3a', k: '#1f2a12', h: '#ffffff', x: '#e8c9a8',
   };
   const ITEM_PAL = { h: '#ff6b9a', z: '#e9e4ff' };
+  // yılbaşı (scene.js DECO ve renkleri): Luna'nın Noel şapkası, ağacın dibindeki hediyeler, ip ışıklarının renkleri
+  const DECO = {
+    hediye: ['..r..', 'bbrbb', 'bbrbb', 'bbrbb'],
+    sapka: ['......ww', '....rrr.', '..rrrrr.', '.rrrrrrr', 'wwwwwwww'],
+  };
+  const SAPKA_PAL = { r: '#e8414e', w: '#ffffff' };
+  const HEDIYE_PAL = [['#ff5d6c', '#ffd84d'], ['#6cc4ff', '#ffffff'], ['#5fd3a3', '#ff5d6c']].map(([b, r]) => ({ b, r }));
+  const BULBS = ['#ff5d6c', '#ffd84d', '#5fd3a3', '#6cc4ff', '#c49bff'];
   function blank(w, h) { return Array.from({ length: h }, () => '.'.repeat(w)); }
   function put(base, part, x, y, soft) {
     const out = base.map((r) => r.split(''));
@@ -130,31 +138,40 @@
       g.fillRect(x0 + i, y0 + j, 1, 1);
     }));
   }
-  // Uyuyan üç kedi: soldan Luna, Vesper, Güçlü; Vesper'in üstünde z'ler, Güçlü'nün üstünde kalp
-  function ciz(tuval) {
-    const luna = uykuLuna(), w = 92, h = 26;
+  // Uyuyan üç kedi: soldan Luna, Vesper, Güçlü; Vesper'in üstünde z'ler, Güçlü'nün üstünde kalp.
+  // yilbasi: Luna sahnedeki gibi Noel şapkalı (başının üstünde, scene.js: L.x − 4, HEAD_TOP.sleep = 2), yanlarında hediyeler
+  function ciz(tuval, secenek = {}) {
+    const luna = uykuLuna(), sol = secenek.yilbasi ? 22 : 0, w = 92 + sol, h = 26;
     tuval.width = w; tuval.height = h;
     const g = tuval.getContext('2d');
     g.clearRect(0, 0, w, h);
-    boya(g, luna, VES_PAL, 30, h - 17);  // Vesper (Luna'nın pozlarıyla, simsiyah)
-    boya(g, luna, LUNA_PAL, 0, h - 17);  // Luna önde
-    boya(g, mirror(KIT_SLEEP), KIT_PAL, 70, h - 9); // yavru Güçlü
+    boya(g, luna, VES_PAL, sol + 30, h - 17);  // Vesper (Luna'nın pozlarıyla, simsiyah)
+    boya(g, luna, LUNA_PAL, sol, h - 17);  // Luna önde
+    boya(g, mirror(KIT_SLEEP), KIT_PAL, sol + 70, h - 9); // yavru Güçlü
+    if (secenek.yilbasi) {
+      const hx = luna[0].length - 1 - 9.5; // uyku pozunda başın orta sütunu (aynalanmış)
+      boya(g, DECO.sapka, SAPKA_PAL, sol + Math.round(hx - 4), h - 17 + 2);
+      HEDIYE_PAL.forEach((pal, i) => boya(g, DECO.hediye, pal, 1 + i * 7, h - 4));
+    }
     return { w, h };
   }
   function kucuk(tuval, rows) { tuval.width = rows[0].length; tuval.height = rows.length; boya(tuval.getContext('2d'), rows, ITEM_PAL, 0, 0); }
   // kap: kedilerin oturacağı öğe (ekranın üst kenarı). Dönüş: öğe
-  function yerlestir(kap) {
+  function yerlestir(kap, secenek = {}) {
     const el = document.createElement('div');
-    el.className = 'hm-kediler';
+    el.className = 'hm-kediler' + (secenek.yilbasi ? ' yilbasi' : '');
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<canvas class="hm-kedi-tuval"></canvas><canvas class="hm-z z1"></canvas><canvas class="hm-z z2"></canvas><canvas class="hm-z z3"></canvas><canvas class="hm-kalp"></canvas>';
-    ciz(el.querySelector('.hm-kedi-tuval'));
+    const { w, h } = ciz(el.querySelector('.hm-kedi-tuval'), secenek);
+    el.style.setProperty('--kw', w); el.style.setProperty('--kh', h); el.style.setProperty('--sol', w - 92);
     el.querySelectorAll('.hm-z').forEach((c) => kucuk(c, ITEM.z));
     kucuk(el.querySelector('.hm-kalp'), ITEM.heart);
     kap.appendChild(el);
     return el;
   }
-  const HesapKediler = { yerlestir, ciz, uykuLuna, VERI: { PART, KIT_SLEEP, ITEM, LUNA_PAL, VES_PAL, KIT_PAL } };
+  // Luna'nın Noel şapkası tek başına (aydaki şapka için)
+  function sapkaCiz(tuval) { tuval.width = 8; tuval.height = 5; boya(tuval.getContext('2d'), DECO.sapka, SAPKA_PAL, 0, 0); }
+  const HesapKediler = { yerlestir, ciz, uykuLuna, sapkaCiz, BULBS, VERI: { PART, KIT_SLEEP, ITEM, LUNA_PAL, VES_PAL, KIT_PAL, DECO, SAPKA_PAL, HEDIYE_PAL, BULBS } };
   if (typeof module !== 'undefined' && module.exports) module.exports = HesapKediler;
   kok.HesapKediler = HesapKediler;
 })(typeof window !== 'undefined' ? window : globalThis);

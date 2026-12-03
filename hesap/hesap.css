@@ -100,13 +100,13 @@
 @keyframes hm-belir { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* uyuyan kediler (Luna'nın piksel çizimleri) ekranın üst kenarında */
-.hm-kediler { position: absolute; right: 22px; top: 1px; width: calc(92 * var(--o)); height: calc(26 * var(--o)); transform: translateY(-100%); pointer-events: none; --o: 1.5px; }
-.hm-kedi-tuval { position: absolute; left: 0; bottom: 0; width: calc(92 * var(--o)); height: calc(26 * var(--o)); image-rendering: pixelated; }
+.hm-kediler { position: absolute; z-index: 3; right: 22px; top: 1px; width: calc(var(--kw, 92) * var(--o)); height: calc(var(--kh, 26) * var(--o)); transform: translateY(-100%); pointer-events: none; --o: 1.5px; }
+.hm-kedi-tuval { position: absolute; left: 0; bottom: 0; width: calc(var(--kw, 92) * var(--o)); height: calc(var(--kh, 26) * var(--o)); image-rendering: pixelated; }
 .hm-z, .hm-kalp { position: absolute; image-rendering: pixelated; }
-.hm-z { width: calc(6 * var(--o)); height: calc(6 * var(--o)); left: calc(56 * var(--o)); bottom: calc(15 * var(--o)); opacity: 0; animation: hm-z 4.5s ease-in-out infinite; }
+.hm-z { width: calc(6 * var(--o)); height: calc(6 * var(--o)); left: calc((56 + var(--sol, 0)) * var(--o)); bottom: calc(15 * var(--o)); opacity: 0; animation: hm-z 4.5s ease-in-out infinite; }
 .hm-z.z2 { animation-delay: 1.5s; } .hm-z.z3 { animation-delay: 3s; }
 @keyframes hm-z { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 25% { opacity: .95; } 100% { opacity: 0; transform: translate(calc(9 * var(--o)), calc(-11 * var(--o))) scale(1); } }
-.hm-kalp { width: calc(7.5 * var(--o)); height: calc(6 * var(--o)); left: calc(79 * var(--o)); bottom: calc(11 * var(--o)); animation: hm-kalp 2.4s ease-in-out infinite; }
+.hm-kalp { width: calc(7.5 * var(--o)); height: calc(6 * var(--o)); left: calc((79 + var(--sol, 0)) * var(--o)); bottom: calc(11 * var(--o)); animation: hm-kalp 2.4s ease-in-out infinite; }
 @keyframes hm-kalp { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(calc(-3 * var(--o))) scale(1.12); } }
 
 /* ---------- sekmeler ve tuşlar ---------- */
@@ -332,7 +332,77 @@
   .hm-aci-btn:hover, .hm-yuvarlak:hover, .hm-imlec button:hover { filter: brightness(1.15); }
   .hm-gecmis-satir:hover { border-color: rgba(255, 159, 214, .5); }
 }
+/* ================================================================ Yılbaşı teması (hesap-tema.js)
+   Kış gecesi: yağan kar, buzlu cam ekran, üstünde kar örtüsü ve Luna'nın ampul renkleriyle ip ışıkları,
+   karın üstünde uyuyan kediler (Luna Noel şapkalı) ve hediyeler; tuşlar şeker kırmızısı, altın ve çam yeşili. */
+.hm.tema-yilbasi {
+  --hm-gece-1: #1d3168; --hm-gece-2: #0f1c44; --hm-gece-3: #070d24;
+  --hm-yazi: #f3f8ff; --hm-soluk: #aac0e8; --hm-lila: #c4dbff; --hm-cizgi: rgba(185, 212, 255, .28);
+  --hm-kart: rgba(16, 32, 78, .8); --hm-kart-ic: rgba(255, 255, 255, .06);
+  --hm-vurgu: #ffd36e; --hm-vurgu-acik: rgba(255, 211, 110, .16);
+  --hm-pembe-1: #ff6f7c; --hm-pembe-2: #d93a4e; --hm-seftali-1: #ffe08f; --hm-seftali-2: #efac3a;
+  --hm-sayi-1: #23614f; --hm-sayi-2: #17473a; --hm-esit-1: #ff5d6c; --hm-esit-2: #e8414e;
+  --hm-egri-1: #a6d2ff; --hm-egri-2: #ff7d8c; --hm-egri-3: #ffd36e;
+  --hg-zemin: #0f1d44; --hg-izgara: rgba(255, 255, 255, .07); --hg-eksen: #9fb4dd; --hg-yazi: #bcd0f0; --hg-etiket-zemin: rgba(12, 24, 60, .92);
+  background:
+    radial-gradient(90% 40% at 20% 0%, rgba(110, 220, 190, .16), transparent 70%),
+    radial-gradient(70% 35% at 85% 6%, rgba(150, 140, 255, .14), transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, var(--hm-gece-1) 0%, var(--hm-gece-2) 55%, var(--hm-gece-3) 100%);
+}
+.tema-yilbasi .hm-kar { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tema-yilbasi .hm-kayan { display: none; }
+.tema-yilbasi .hm-yildizlar i { opacity: .4; }
+.tema-yilbasi .hm-ay { filter: drop-shadow(0 0 10px rgba(220, 235, 255, .6)); }
+.tema-yilbasi .hm-logo { position: relative; }
+.tema-yilbasi .hm-ay-sapka { position: absolute; left: 29px; top: -3px; width: 24px; height: 15px; image-rendering: pixelated; transform: rotate(14deg); pointer-events: none; }
+.tema-yilbasi .hm-ad span { color: #ffd36e; }
+.tema-yilbasi .hm-ad span::after { content: " ❄"; color: #dcecff; }
+.tema-yilbasi .hm-aci-btn, .tema-yilbasi .hm-yuvarlak { border-color: rgba(205, 225, 255, .55); color: #eef6ff; background: linear-gradient(180deg, rgba(120, 160, 230, .42), rgba(60, 90, 170, .42)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 14px rgba(140, 190, 255, .25); }
+/* buzlu cam ekran, üstünde kar örtüsü ve ip ışıkları */
+.tema-yilbasi .hm-ekran {
+  margin-top: 34px; border-color: rgba(236, 246, 255, .72);
+  background: linear-gradient(118deg, rgba(178, 212, 255, .44) 0%, rgba(132, 170, 245, .32) 48%, rgba(150, 132, 255, .30) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 30px rgba(150, 200, 255, .42), 0 12px 30px rgba(4, 8, 30, .4);
+}
+.tema-yilbasi .hm-kar-ortusu { position: absolute; z-index: 2; left: -4px; right: -4px; top: -9px; width: calc(100% + 8px); height: 18px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(30, 60, 120, .25)); }
+.tema-yilbasi .hm-isiklar { position: absolute; z-index: 1; left: 12px; right: 12px; top: 2px; height: 44px; pointer-events: none; }
+.tema-yilbasi .hm-isiklar svg { display: block; overflow: visible; }
+.tema-yilbasi .hm-isiklar .ampul ellipse:first-of-type { filter: drop-shadow(0 0 4px var(--r)); animation: hm-ampul 2.2s ease-in-out infinite; animation-delay: var(--g); }
+@keyframes hm-ampul { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.tema-yilbasi .hm-kediler { right: 18px; top: -5px; }
+.tema-yilbasi .hm-alan { margin-top: 10px; }
+.tema-yilbasi .hm-parilti { color: #fff8dc; }
+/* sekmeler ve tuşlar */
+.tema-yilbasi .hm-sekmeler { border-bottom-color: rgba(185, 212, 255, .3); }
+.tema-yilbasi .hm-sekme { color: #c4dbff; }
+.tema-yilbasi .hm-sekme.etkin { color: #3a2600; text-shadow: none; background: linear-gradient(180deg, #ffe7a3, #f2b33d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 0 16px rgba(255, 205, 110, .55); }
+.tema-yilbasi .hm-tus.fn.s0 { --a: #a6cbff; --b: #7ea2ee; } .tema-yilbasi .hm-tus.fn.s1 { --a: #a2cdfd; --b: #78a8ea; } .tema-yilbasi .hm-tus.fn.s2 { --a: #9dd0f8; --b: #71ade3; }
+.tema-yilbasi .hm-tus.fn.s3 { --a: #99d3f0; --b: #6bb2da; } .tema-yilbasi .hm-tus.fn.s4 { --a: #95d6e8; --b: #66b6d0; }
+.tema-yilbasi .hm-tus.fn { text-shadow: 0 1px 2px rgba(20, 50, 110, .45); }
+.tema-yilbasi .hm-tus.sayi { border-color: rgba(160, 230, 200, .22); }
+.tema-yilbasi .hm-tus.seftali { color: #4a2b00; text-shadow: none; }
+/* = tuşu: şeker çubuğu */
+.tema-yilbasi .hm-tus.esit {
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .26) 0 12px, rgba(255, 255, 255, 0) 12px 26px), linear-gradient(90deg, var(--hm-esit-1), var(--hm-esit-2));
+  box-shadow: var(--hm-tus-golge), 0 0 22px rgba(255, 110, 120, .5);
+}
+.tema-yilbasi .hm-tus-ac { background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .22) 0 10px, rgba(255, 255, 255, 0) 10px 22px), linear-gradient(90deg, #ff5d6c, #e8414e); }
+.tema-yilbasi .hm-btn { background: linear-gradient(90deg, #ff5d6c, #e8414e); box-shadow: 0 0 14px rgba(255, 110, 120, .35); }
+.tema-yilbasi .hm-alt { justify-self: center; width: fit-content; color: #eaf3ff; background: rgba(10, 22, 58, .62); border: 1px solid rgba(200, 225, 255, .25); border-radius: 999px; padding: 1px 14px; }
+/* köşelerde çam dalları, altta kar yığını */
+.tema-yilbasi .hm-cam { position: absolute; width: 64px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.tema-yilbasi .hm-cam svg { display: block; width: 100%; height: auto; }
+.tema-yilbasi .hm-cam.c1 { left: -14px; top: 74px; transform: rotate(-8deg); }
+.tema-yilbasi .hm-cam.c2 { right: -30px; top: 36%; transform: rotate(14deg) scale(.7); opacity: .85; }
+.tema-yilbasi .hm-cam.c3 { left: -12px; bottom: 6px; transform: rotate(-4deg); }
+.tema-yilbasi .hm-cam.c4 { right: -12px; bottom: 4px; transform: rotate(6deg); }
+.tema-yilbasi .hm-kar-yigini { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34px; opacity: .9; }
+@media (orientation: landscape) and (max-height: 540px) { .tema-yilbasi .hm-cam, .tema-yilbasi .hm-kar-yigini { display: none; } .tema-yilbasi .hm-ekran { margin-top: 22px; } .tema-yilbasi .hm-ay-sapka { left: 18px; width: 16px; height: 10px; } }
+@media (min-width: 600px) { .tema-yilbasi .hm-cam { width: 86px; } }
+@media (max-height: 740px) and (orientation: portrait) { .tema-yilbasi .hm-ekran { margin-top: 24px; } .tema-yilbasi .hm-alan { margin-top: 4px; } .tema-yilbasi .hm-kar-yigini { height: 26px; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .tema-yilbasi .hm-isiklar .ampul ellipse:first-of-type { animation: none; }
   .hm-yildizlar i, .hm-z, .hm-kalp, .hm-onizleme.kesin { animation: none; }
   .hm-z.z1 { opacity: .9; }
 }

@@ -31,6 +31,7 @@
 <script defer src="hesap-grafik.js"></script>
 <script defer src="hesap-kediler.js"></script>
 <script defer src="hesap-goruntu.js"></script>
+<script defer src="hesap-tema.js"></script>
 <script defer src="hesap-ui.js"></script>
 </head>
 <body>
@@ -40,6 +41,7 @@
   MathfieldElement.soundsDirectory = null;
   MathfieldElement.fontsDirectory = 'https://cdn.jsdelivr.net/npm/mathlive@0.108.3/fonts'; // yanında bulamıyor (adres sonunda / yok)
   window.hesap = HesapUI.baslat(document.getElementById('hesap'), {
+    tema: new URLSearchParams(location.search).get('tema'), // ?tema=yilbasi ile her gün denenir
     okuyucu: {
       isci: 'hesap-okuyucu.js',
       kutuphane: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js',
