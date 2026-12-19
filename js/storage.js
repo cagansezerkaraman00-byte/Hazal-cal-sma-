@@ -103,7 +103,7 @@ const Store = (() => {
       quietFocus: true,  // odaklanırken Luna konuşmasın
       pauseOnLeave: true, // tam odak: uygulamadan çıkınca sayaç durur (izinli uygulamalar hariç)
       allowedApps: ['chatgpt', 'gemini', 'youtube', 'spotify'], // tam odakta sayacı durdurmayan uygulamalar
-      theme: 'light',    // light | dark | auto (gün batımında koyu)
+      theme: 'light',    // light | dark | auto (gün batımında koyu) | zambak | yilbasi
       weather: true,     // günlük hava durumu
       city: 'İstanbul',
       lat: 41.01,

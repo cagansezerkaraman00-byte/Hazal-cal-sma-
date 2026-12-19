@@ -580,6 +580,57 @@ const Scene = (() => {
     kelebekB: ['.w.', '.b.'],
   };
   const BULBS = ['#ff5d6c', '#ffd84d', '#5fd3a3', '#6cc4ff', '#c49bff'];
+  // Yılbaşı (24 Aralık – 2 Ocak ve 🎄 Yılbaşı görünümü): ağacın tepesindeki koca yıldız, Güçlü'nün küçük şapkası,
+  // gece arada gökten süzülüp inen Noel Baba'nın kızağı ve geyiği (iki adım karesi; burnu kırmızı)
+  const YB = {
+    yildiz: [
+      '....y....',
+      '....y....',
+      '...yYy...',
+      'yyyYwYyyy',
+      '.yyYYYyy.',
+      '..yYYYy..',
+      '..yYyYy..',
+      '.yy...yy.',
+      '.y.....y.',
+    ],
+    sapkaK: ['.....w', '...rr.', '.rrrr.', 'wwwwww'],
+    kizak: [
+      '.....w........',
+      '....rr........',
+      '...rrrr.......',
+      '...wwwww......',
+      '..nnFFkF......',
+      '.nnnwwww......',
+      'nnnnrrrrr..y..',
+      'SSSSSSSSSSyy..',
+      '.SSSSSSSSS....',
+      'yyyyyyyyyyyyy.',
+    ],
+    geyikA: [
+      '.......a.a.a',
+      '........a.a.',
+      '........bbb.',
+      '.......bbkbN',
+      't.......bb..',
+      'tbbbbbbbbb..',
+      '.bccccccbb..',
+      '.b.b...b.b..',
+      'b...b...b..b',
+    ],
+    geyikB: [
+      '.......a.a.a',
+      '........a.a.',
+      '........bbb.',
+      '.......bbkbN',
+      't.......bb..',
+      'tbbbbbbbbb..',
+      '.bccccccbb..',
+      '..bb...bb...',
+      '..b.....b...',
+    ],
+  };
+  const YB_PAL = { y: '#ffc93c', Y: '#ffe58a', w: '#ffffff', r: '#e8414e', n: '#8a5a2b', F: '#f5c9a0', k: '#2b2230', S: '#c0283a', a: '#ead3a6', b: '#a06a36', c: '#d4a676', N: '#ff3b3b', t: '#f5ead8' };
   // Mevsimin takımyıldızı (gerçek gökyüzünde akşamları görünenler): noktalar + çizgi sırası
   const CONSTELLATION = {
     kis: { name: 'Avcı', pts: [[2, 1], [10, 0], [5, 6], [6.5, 6.5], [8, 7], [3, 12], [11, 11]], lines: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
@@ -675,6 +726,10 @@ const Scene = (() => {
     SP.kalp = paint(DECO.kalp, { h: '#ff6b9a' });
     SP.hediye = [['#ff5d6c', '#ffd84d'], ['#6cc4ff', '#ffffff'], ['#5fd3a3', '#ff5d6c']].map(([b, rr]) => paint(DECO.hediye, { b, r: rr }));
     SP.sapka = [paint(DECO.sapka, { r: '#e8414e', w: '#ffffff' }), paint(DECO.sapka, { r: '#e8414e', w: '#ffffff' }, true)];
+    SP.sapkaK = [paint(YB.sapkaK, YB_PAL), paint(YB.sapkaK, YB_PAL, true)];
+    SP.ybYildiz = paint(YB.yildiz, YB_PAL);
+    SP.kizak = [paint(YB.kizak, YB_PAL), paint(YB.kizak, YB_PAL, true)];
+    SP.geyik = [[paint(YB.geyikA, YB_PAL), paint(YB.geyikB, YB_PAL)], [paint(YB.geyikA, YB_PAL, true), paint(YB.geyikB, YB_PAL, true)]];
     // dalgalanma: ikinci karede sağ yarı bir piksel aşağı
     const wave = DECO.bayrakA.map((row, j) => row.slice(0, 6) + (j === 0 ? 'rrrrrr' : DECO.bayrakA[j - 1].slice(6)));
     SP.bayrak = [paint(DECO.bayrakA, { r: '#e30a17', w: '#ffffff' }), paint(wave, { r: '#e30a17', w: '#ffffff' })];
@@ -724,6 +779,8 @@ const Scene = (() => {
   let friends = [], nextVisit = U.rand(45, 110), onFriend = null, onFriendSeen = null, onFriendArrival = null;
   let onStar = null, ourStar = null; // şiirdeki "o parlayan yıldız": gece evin üstünde parlar, dokununca şiir açılır
   let eveningVisitDay = ''; let bubbleSpeaker = 'luna';
+  // yılbaşı: büyük çam (yeri ve tepesi), evin çatısındaki ışıklar, gökten inen Noel Baba
+  let pine = null, houseBulbs = [], ybTema = false, santa = null, nextSanta = U.rand(14, 28), santaT = 0;
 
   // ---------- Renk yardımcıları ----------
   function hex2rgb(h) {
@@ -873,14 +930,18 @@ const Scene = (() => {
   function updateSun() {
     const date = new Date();
     const dk = U.dateKey(date);
-    if (dk !== dayKey) {
-      // gün değişti: mevsim ve özel günler yeniden
-      dayKey = dk;
+    const yb = document.documentElement.dataset.tema === 'yilbasi'; // Ayarlar → Görünüm → 🎄 Yılbaşı
+    if (dk !== dayKey || yb !== ybTema) {
+      // gün değişti (ya da yılbaşı görünümü açıldı/kapandı): mevsim ve özel günler yeniden
+      const ybDegisti = yb !== ybTema;
+      dayKey = dk; ybTema = yb;
       const ns = window.Takvim ? Takvim.season(date) : 'yaz';
       events = window.Takvim ? Takvim.events(date) : [];
       ev = {};
       for (const e of events) ev[e.key] = e;
-      if (ns !== season) { season = ns; if (W) buildWorld(); }
+      // görünüm yalnızca sahneyi süsler; özel gün sayılmaz (Luna'nın tebriği today() ile gerçek günlere bakar)
+      if (yb && !ev.yilbasi) ev.yilbasi = { key: 'yilbasi', name: 'Yeni yıl', emoji: '🎄', fireworks: false };
+      if (ns !== season || ybDegisti) { season = ns; if (W) buildWorld(); }
       bgDirty = true;
       if (W) applyWeather();
     }
@@ -1006,7 +1067,9 @@ const Scene = (() => {
       hillFar[x] = Math.round(horizon - 4 - 5 * Math.sin(x / 23 + p1) - 3 * Math.sin(x / 9 + p2));
       hillNear[x] = Math.round(groundY - 6 - 3 * Math.sin(x / 31 + p3) - 1.5 * Math.sin(x / 7 + p1));
     }
-    landTop = Math.max(0, Math.min(Math.min(...hillFar), groundY - 27));
+    // kulübenin çatısı da tepelerin katmanına sığsın (yoksa üstü kesilir, yalnızca duvarı görünür)
+    const evX = Math.round(W * 0.6), evY = Math.min(hillFar[evX], hillFar[Math.min(W - 1, evX + 11)]) - HOUSE.length + 2;
+    landTop = Math.max(0, Math.min(Math.min(...hillFar), groundY - 27, evY - 1));
     skyCv = makeCanvas(W, H); skyCtx = skyCv.getContext('2d', { alpha: false });
     landCv = makeCanvas(W, H - landTop); landCtx = landCv.getContext('2d');
     // ateş böcekleri
@@ -1027,7 +1090,7 @@ const Scene = (() => {
     buildFlowers(r);
     // tepedeki küçük kulübe (gece penceresi yanar, kış/sonbahar akşamı bacası tüter)
     const hx0 = Math.round(W * 0.6);
-    house = W > 120 ? { x: hx0, y: Math.min(hillFar[hx0], hillFar[Math.min(W - 1, hx0 + 11)]) - HOUSE.length + 2 } : null;
+    house = W > 120 || (ev.yilbasi && W > 80) ? { x: hx0, y: Math.min(hillFar[hx0], hillFar[Math.min(W - 1, hx0 + 11)]) - HOUSE.length + 2 } : null;
     // küçük ekranda kulübe çizilmez: yıldız yine de gökte, aynı yerde parlar
     ourStar = house ? { x: house.x + 6, y: Math.max(5, house.y - 13) } : { x: Math.round(W * 0.62), y: Math.max(5, Math.round(groundY * 0.3)) };
     butterflies = [0, 1, 2].map((i) => ({ x: r() * W, y: groundY - 10 - r() * 10, ph: r() * 6.28, c: i % 4, vx: 0 }));
@@ -1247,6 +1310,8 @@ const Scene = (() => {
     const snow = mixHex('#9aa3c4', '#ffffff', light);
     const r = seeded(77);
     treeBulbs = [];
+    flagPos = null;
+    if (ev.yilbasi) return; // yerine büyük süslü çam (buildDeco → drawPine)
     g.fillStyle = trunk;
     g.fillRect(tx, ty - 14, 3, 14);
     if (SE.snow) {
@@ -1282,13 +1347,6 @@ const Scene = (() => {
       }
       if (snowy) { g.fillStyle = snowy; g.fillRect(tx - 1, ty - 26, 5, 1); g.fillRect(tx - 8, ty - 19, 3, 1); g.fillRect(tx + 8, ty - 19, 3, 1); }
     }
-    // yılbaşı: tepede yıldız, dibinde hediyeler
-    if (ev.yilbasi) {
-      g.fillStyle = '#ffd84d';
-      const sy = SE.snow ? ty - 28 : ty - 28;
-      g.fillRect(tx + 1, sy - 1, 1, 3); g.fillRect(tx, sy, 3, 1);
-      SP.hediye.forEach((h, i) => g.drawImage(h, tx - 9 + i * 7, ty - 3));
-    }
     flagPos = ev.ulusal ? [tx - 13, ty - 22 + landTop] : null;
     if (flagPos) { g.fillStyle = mixHex('#3a3040', '#9a8a7a', light); g.fillRect(tx - 13, ty - 22, 1, 22); }
   }
@@ -1319,7 +1377,7 @@ const Scene = (() => {
 
   // Özel gün süsleri: üstte asılı süs ipi (bayram fenerleri / bayraklar / yılbaşı ışıkları / kalpler)
   function buildDeco() {
-    decoBulbs = [];
+    decoBulbs = []; houseBulbs = []; pine = null;
     const style = ev.ramazan || ev.kurban ? 'fener' : ev.ulusal ? 'bayrak' : ev.yilbasi ? 'isik' : ev.sevgililer ? 'kalp' : null;
     if (!style) { decoCv = null; return; }
     decoCv = decoCv && decoCv.width === W && decoCv.height === H ? decoCv : makeCanvas(W, H);
@@ -1346,6 +1404,77 @@ const Scene = (() => {
       for (let x = 6; x < W - 3; x += 12) g.drawImage(SP.kalp, x - 1, yAt(x) + 1);
     } else {
       for (let x = 2; x < W - 1; x += 5) decoBulbs.push([x, yAt(x) + 1]);
+      drawPine(g);
+      // kulübenin çatısı boydan boya ışıklı: iki yamaç ve saçak
+      if (house) {
+        for (let j = 0; j < 6; j++) {
+          const row = HOUSE[j], a = row.indexOf('r'), b = row.lastIndexOf('r');
+          houseBulbs.push([house.x + a, house.y + j]);
+          if (j >= 2 && b > a) houseBulbs.push([house.x + b, house.y + j]);
+        }
+        for (let x = 3; x < 11; x += 2) houseBulbs.push([house.x + x, house.y + 5]);
+      }
+    }
+  }
+
+  // Büyük süslü çam (yılbaşı): dört kat dal, kışın dallarda kar, renkli toplar, üstünde dolanan ışık ipi (treeBulbs),
+  // dibinde irili ufaklı hediyeler. Tepesindeki koca yıldız her karede parlar (drawDeco).
+  const PINE_KAT = [[0, 12, 6], [6, 23, 10], [14, 36, 15], [25, 50, 20]]; // [tepe, alt, yarı genişlik]
+  const PINE_HEDIYE = [[-25, 8, 6, '#e8414e', '#ffd84d'], [-17, 7, 9, '#6cc4ff', '#ffffff'], [-9, 6, 4, '#ffd84d', '#e8414e'], [3, 9, 6, '#5fd3a3', '#ff5d6c'], [12, 6, 4, '#c49bff', '#ffd84d'], [19, 7, 5, '#ff5d6c', '#ffffff'], [-2, 4, 3, '#6cc4ff', '#ffd84d']];
+  const TOP_RENK = ['#ff5d6c', '#ffd84d', '#6cc4ff', '#c49bff', '#5fd3a3', '#ffffff'];
+  function drawPine(g) {
+    const SE = SEASON[season] || SEASON.yaz;
+    // alçak sahnede (yan çevrilmiş telefon) yıldızı dahil sığacak kadar küçülür; sağ kenara taşmaz
+    const k = U.clamp((groundY - 12) / 54, 0.45, 1);
+    const kat = PINE_KAT.map(([a, b, hw]) => [Math.round(a * k), Math.round(b * k), Math.max(3, Math.round(hw * k))]);
+    const gy = groundY, top = gy - Math.round(54 * k), tx = Math.min(Math.round(W * 0.83), W - kat[3][2] - 3);
+    pine = { x: tx, top };
+    const koyu = dim('#1b4d33'), orta = dim('#2b7448'), acik = dim('#4da868'), kar = mixHex('#9aa3c4', '#ffffff', light);
+    g.fillStyle = dim('#6b4426'); g.fillRect(tx - 1, top + kat[3][1], 3, gy - top - kat[3][1] + 1);
+    for (const [a, b, hw] of kat) {
+      for (let y = a; y <= b; y++) {
+        const w = Math.max(1, Math.round((hw * (y - a + 1)) / (b - a + 1)));
+        g.fillStyle = orta; g.fillRect(tx - w, top + y, w * 2 + 1, 1);
+        g.fillStyle = koyu; g.fillRect(tx + 1 + (w >> 1), top + y, w - (w >> 1), 1);
+        g.fillStyle = acik; g.fillRect(tx - w, top + y, 1, 1);
+      }
+      g.fillStyle = koyu; // katın dişli alt kenarı
+      for (let x = -hw + 1; x < hw; x += 2) g.fillRect(tx + x, top + b + 1, 1, 1);
+      if (SE.snow) { // kışın her katın üstünde kar
+        g.fillStyle = kar;
+        for (let x = -hw; x <= hw - 2; x += 1) if ((x + hw) % 4 !== 3) g.fillRect(tx + x, top + b - ((x + hw) % 4 === 1 ? 1 : 0), 1, 1);
+        g.fillRect(tx, top + a, 1, 1);
+      }
+    }
+    // ışık ipi: her katta soldan sağa aşağı inen bir sıra
+    treeBulbs = [];
+    for (const [a, b, hw] of kat) {
+      const y0 = a + Math.round((b - a) * 0.35), y1 = b - 2;
+      for (let x = -hw + 2; x <= hw - 2; x += 2) {
+        const t = (x + hw) / (2 * hw), y = Math.round(y0 + (y1 - y0) * t);
+        const wy = Math.max(1, Math.round((hw * (y - a + 1)) / (b - a + 1)));
+        if (Math.abs(x) <= wy - 1) treeBulbs.push([tx + x, top + y]);
+      }
+    }
+    // toplar: her katta birkaç tane, ışıkların arasında (her açılışta aynı yerde)
+    const r = seeded(1231);
+    kat.forEach(([a, b, hw], i) => {
+      for (let j = 0; j < 2 + i; j++) {
+        const y = Math.round(a + (b - a) * (0.45 + r() * 0.5)), wy = Math.round((hw * (y - a + 1)) / (b - a + 1)) - 2;
+        if (wy < 1) continue;
+        const x = Math.round((r() * 2 - 1) * wy), c = TOP_RENK[(i * 3 + j) % TOP_RENK.length];
+        if (treeBulbs.some(([bx, by]) => Math.abs(bx - tx - x) + Math.abs(by - top - y) < 2)) continue;
+        g.fillStyle = dim(c, 0.45); g.fillRect(tx + x, top + y, 2, 2);
+        g.fillStyle = dim(mixHex(c, '#ffffff', 0.55), 0.45); g.fillRect(tx + x, top + y, 1, 1);
+      }
+    });
+    // hediyeler
+    for (const [dx, w, h, b, r] of PINE_HEDIYE) {
+      const x = tx + dx, y = gy - h + 1, cx = x + (w >> 1);
+      g.fillStyle = dim(b, 0.55); g.fillRect(x, y, w, h);
+      g.fillStyle = dim(mixHex(b, '#000000', 0.25), 0.55); g.fillRect(x, y + h - 1, w, 1); g.fillRect(x + w - 1, y, 1, h);
+      g.fillStyle = dim(r, 0.55); g.fillRect(cx, y, 1, h); g.fillRect(x, y + Math.max(1, h >> 1) - (h > 4 ? 1 : 0), w, 1);
+      g.fillRect(cx - 1, y - 1, 1, 1); g.fillRect(cx + 1, y - 1, 1, 1); // fiyonk
     }
   }
 
@@ -1807,7 +1936,7 @@ const Scene = (() => {
     // yılbaşında Noel şapkası
     if (ev.yilbasi) {
       const top = HEAD_TOP[poseName()] ?? 0;
-      ctx.drawImage(SP.sapka[L.dir > 0 ? 0 : 1], Math.round(L.x - 4) + wig, g.top + top);
+      ctx.drawImage(SP.sapka[L.dir > 0 ? 0 : 1], Math.round(L.x - 4) + wig + playLean, g.top + top + bob + stepBob);
     }
   }
 
@@ -1859,6 +1988,7 @@ const Scene = (() => {
       if (p.kind === 'heart') ctx.drawImage(SP.heart, x - 2, y);
       else if (p.kind === 'z') ctx.drawImage(SP.z, x, y);
       else if (p.kind === 'smoke') { ctx.globalAlpha = a * 0.4; ctx.fillStyle = p.c; ctx.fillRect(x, y, 2, 2); }
+      else if (p.kind === 'puf') { const b = p.t / p.life < 0.3 ? 2 : p.t / p.life < 0.65 ? 3 : 4; ctx.globalAlpha = a * 0.5; ctx.fillStyle = p.c; ctx.fillRect(x - (b >> 1), y - (b >> 1), b, b); }
       else if (p.kind === 'leaf') { ctx.fillStyle = p.c; ctx.fillRect(x, y, 2, 1); }
       else { ctx.fillStyle = p.c; ctx.fillRect(x, y, 1, 1); }
     }
@@ -1947,8 +2077,8 @@ const Scene = (() => {
     return blink ? 'sitB' : 'sit';
   }
   function fgeom(f) {
-    const p = SP[f.kind][fpose(f)], right = f.dir > 0;
-    return { p, c: p.c[right ? 0 : 1], left: Math.round(f.x - (right ? p.hx : p.w - 1 - p.hx)), top: Math.round(groundY - p.h + 1 + f.y) };
+    const pose = fpose(f), p = SP[f.kind][pose], right = f.dir > 0;
+    return { p, pose, c: p.c[right ? 0 : 1], left: Math.round(f.x - (right ? p.hx : p.w - 1 - p.hx)), top: Math.round(groundY - p.h + 1 + f.y) };
   }
   const spot = (side, dist) => Math.round(U.clamp(L.x + side * dist, 14, W - 14));
   function addFriend(kind, steps, from) {
@@ -2050,8 +2180,14 @@ const Scene = (() => {
       ctx.globalAlpha = 1;
       const bob = !reducedMotion && f.emote && f.emote.until > time && f.emote.mood === 'happy' ? Math.round(Math.sin(time*6)) : 0;
       ctx.drawImage(g.c, g.left, g.top + bob);
+      // yılbaşında Vesper Luna'nın şapkasından, Güçlü kendi küçük şapkasından takar
+      if (ev.yilbasi) {
+        if (f.kind === 'vesper') ctx.drawImage(SP.sapka[f.dir > 0 ? 0 : 1], Math.round(f.x - 4), g.top + bob + (HEAD_TOP[g.pose] ?? 0));
+        else ctx.drawImage(SP.sapkaK[f.dir > 0 ? 0 : 1], Math.round(f.x - 3), g.top + bob + (KIT_HEAD_TOP[g.pose] ?? 0));
+      }
     }
   }
+  const KIT_HEAD_TOP = { walkA: 1, walkB: 1, sleep: -1 };
 
   // ---------- Süsler ve mevsim canlılığı (her kare, hafif) ----------
   function drawDeco() {
@@ -2059,18 +2195,67 @@ const Scene = (() => {
     const tw = Math.floor(time * 2);
     // yılbaşı ışıkları: ipte ve ağaçta sırayla yanıp söner
     if (ev.yilbasi) {
-      const list = decoBulbs.concat(treeBulbs);
+      const list = decoBulbs.concat(treeBulbs, houseBulbs), ipte = decoBulbs.length;
       for (let i = 0; i < list.length; i++) {
         const [x, y] = list[i];
         const c = BULBS[(i + tw) % BULBS.length];
-        if (night > 0.2) { ctx.globalAlpha = 0.25 * night; ctx.fillStyle = c; ctx.fillRect(x - 1, y - 1, 3, 3); }
+        // gece hafif ışık halesi (ağaçta ve evde daha hafif: dallar ve çatı seçilsin)
+        if (night > 0.2) { ctx.globalAlpha = (i < ipte ? 0.25 : 0.1) * night; ctx.fillStyle = c; ctx.fillRect(x - 1, y - 1, 3, 3); }
         ctx.globalAlpha = 0.7 + 0.3 * Math.sin(time * 3 + i);
         ctx.fillStyle = c;
         ctx.fillRect(x, y, 1, 1);
       }
     }
     if (flagPos) { ctx.globalAlpha = 1; ctx.drawImage(SP.bayrak[Math.floor(time * 3) % 2], flagPos[0] + 1, flagPos[1]); }
+    // çamın tepesindeki koca yıldız: gece ışıl ışıl, arada parıldar
+    if (pine) {
+      const x = pine.x, y = pine.top - 4, nefes = 0.75 + 0.25 * Math.sin(time * 1.8);
+      const isil = Math.max(0.35, night);
+      ctx.globalAlpha = 0.22 * isil * nefes; disc(ctx, x, y, 8, '#ffe08a');
+      ctx.globalAlpha = 0.3 * isil * nefes; disc(ctx, x, y, 5, '#fff1b8');
+      ctx.globalAlpha = 1; ctx.drawImage(SP.ybYildiz, x - 4, y - 4);
+      if (Math.sin(time * 1.1) > 0.82) { // ışık huzmesi
+        ctx.fillStyle = '#ffffff';
+        for (let i = 6; i <= 8; i++) { ctx.globalAlpha = (9 - i) / 4; ctx.fillRect(x, y - i, 1, 1); ctx.fillRect(x - i, y, 1, 1); ctx.fillRect(x + i, y, 1, 1); }
+      }
+    }
     ctx.globalAlpha = 1;
+  }
+
+  // Yılbaşı gecesi arada bir: Noel Baba kızağıyla gökten süzülerek iner, tepelerin üstünden geçip yeniden yükselir.
+  // Önde kırmızı burunlu geyik, arkasında yere dökülen parıltılar. Odakta ve "hareketi azalt" açıkken gelmez.
+  function drawSanta(dt) {
+    if (!ev.yilbasi) { santa = null; return; }
+    if (!santa) {
+      if (night < 0.45 || mode === 'focus' || reducedMotion) return;
+      nextSanta -= dt;
+      if (nextSanta > 0) return;
+      nextSanta = U.rand(150, 300);
+      santa = { u: 0, dir: Math.random() < 0.5 ? 1 : -1, dur: U.rand(9, 11), low: Math.round(U.rand(horizon * 0.42, horizon * 0.58)), trail: 0 };
+    }
+    santa.u += dt / santa.dur;
+    if (santa.u >= 1) { santa = null; return; }
+    const { u, dir } = santa, span = W + 80;
+    const sx = Math.round(dir > 0 ? -40 + span * u : W + 26 - span * u);
+    const sy = Math.round(-14 + (santa.low + 14) * Math.sin(Math.PI * u) + Math.sin(time * 5) * 0.8);
+    const k = Math.floor(time * 8) % 2, f = dir > 0 ? 0 : 1;
+    const gx = dir > 0 ? sx + 17 : sx - 15, gy = sy - 3 + k;
+    // koşum ipi
+    const ax = dir > 0 ? sx + 11 : sx + 2, bx = dir > 0 ? gx + 1 : gx + 10, ay = sy + 6, by = gy + 5;
+    ctx.globalAlpha = 1; ctx.fillStyle = '#d9b98a';
+    const n = Math.abs(bx - ax);
+    for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(ax + ((bx - ax) * i) / n), Math.round(ay + ((by - ay) * i) / n), 1, 1);
+    ctx.drawImage(SP.kizak[f], sx, sy);
+    ctx.drawImage(SP.geyik[f][k], gx, gy);
+    // Rudolph'un burnu
+    const nx = dir > 0 ? gx + 11 : gx, ny = gy + 3;
+    ctx.globalAlpha = (0.25 + 0.2 * Math.sin(time * 6)) * Math.max(0.4, night); disc(ctx, nx, ny, 2, '#ff6b6b');
+    ctx.globalAlpha = 1;
+    santa.trail += dt;
+    if (santa.trail > 0.07) {
+      santa.trail = 0;
+      emit('spark', dir > 0 ? sx : sx + 13, sy + 8, -dir * U.rand(4, 10), U.rand(-8, 2), U.rand(0.5, 0.9), Math.random() < 0.6 ? '#ffd84d' : '#ffffff');
+    }
   }
 
   const LEAF_COLS = ['#e07a2e', '#c7472f', '#f0b13c'], PETAL_COLS = ['#ffc4dc', '#ffd9e8', '#ffffff'], FW_COLS = ['#ff5d6c', '#ffd84d', '#5fd3a3', '#6cc4ff', '#c49bff', '#ffffff'];
@@ -2085,9 +2270,11 @@ const Scene = (() => {
       else if (season === 'ilkbahar' && light > 0.3) emit('petal', Math.random() < 0.5 ? tx + U.rand(-8, 10) : U.rand(0, W), Math.random() < 0.5 ? groundY - 24 : -2, U.rand(0, 6.28), U.rand(5, 9), U.rand(6, 9), U.pick(PETAL_COLS));
     }
     // baca dumanı (kış ve sonbahar akşamları)
-    if (house && (season === 'kis' || season === 'sonbahar') && (night > 0.1 || light < 0.7)) {
+    // yılbaşında gece gündüz tüter, dumanı kabarır
+    const ybDuman = !!(house && ev.yilbasi);
+    if (house && (ybDuman || ((season === 'kis' || season === 'sonbahar') && (night > 0.1 || light < 0.7)))) {
       smokeT += dt;
-      if (smokeT > 0.7) { smokeT = 0; emit('smoke', house.x + 9, house.y - 1, U.rand(1, 3), U.rand(-6, -4), U.rand(2.5, 3.5), mixHex('#6a6f88', '#e8ebf2', light)); }
+      if (smokeT > (ybDuman ? 0.4 : 0.7)) { smokeT = 0; emit(ybDuman ? 'puf' : 'smoke', house.x + 9, house.y - 1, U.rand(1, 3), U.rand(-6, -4), ybDuman ? U.rand(3.5, 4.5) : U.rand(2.5, 3.5), mixHex(ybDuman ? '#9298b4' : '#6a6f88', '#e8ebf2', light)); }
     }
     // kelebekler (ilkbahar/yaz gündüzü)
     if ((season === 'ilkbahar' || season === 'yaz') && light > 0.55 && !wet && !fx.snow) {
@@ -2178,6 +2365,7 @@ const Scene = (() => {
     drawShooting(dt);
     drawSunMoon();
     drawClouds(dt);
+    drawSanta(dt);
     ctx.drawImage(landCv, 0, landTop);
     drawFog();
     drawDeco();

@@ -1132,6 +1132,13 @@ html[data-tema="zambak"] .uyari {
   --u-ipucu: rgba(255, 255, 255, .06); --u-ipucu-cizgi: rgba(255, 255, 255, .13); --u-vazgec: rgba(255, 255, 255, .09);
   --u-ikon: #1b2252; --u-halka: rgba(160, 170, 255, .5); --u-kenar: rgba(150, 160, 255, .5); --u-isik: rgba(60, 70, 200, .45);
 }
+html[data-tema="yilbasi"] .uyari {
+  --u-resim: url("../assets/uyari/gece.webp");
+  --u-kart1: #15305e; --u-kart2: #0e2247; --u-yazi: #f4f8ff; --u-soluk: #bccbe8; --u-vurgu: #ffd56b; --u-cizgi: #c79a3a;
+  --u-ipucu: rgba(255, 255, 255, .06); --u-ipucu-cizgi: rgba(255, 255, 255, .13); --u-vazgec: rgba(255, 255, 255, .09);
+  --u-evet1: #ff707c; --u-evet2: #cc3040; --u-golge: rgba(204, 48, 64, .45);
+  --u-ikon: #0e2247; --u-halka: rgba(255, 213, 107, .55); --u-kenar: rgba(255, 213, 107, .45); --u-isik: rgba(20, 60, 160, .45);
+}
 html[data-theme="dark"] .uyari:is([data-ton="ayt"], [data-ton="sil"]) { --u-evet1: #f584b6; --u-evet2: #d9508a; --u-golge: rgba(217, 80, 138, .45); --u-vurgu: #ff9cc8; }
 .uyari-resim {
   position: relative; aspect-ratio: 952 / 344; background: var(--u-resim) center / cover no-repeat;
@@ -1962,6 +1969,8 @@ html.kurulum body::before, html.kurulum body::after { display: none !important; 
 .timer-alarm-settings { border: 1px solid var(--line); border-radius: 16px; margin: 16px 0; padding: 14px; min-width: 0; }
 .timer-alarm-settings legend { font-weight: 800; padding: 0 6px; }
 .timer-alarm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* "Durdur" metinli düğme; sayaçtaki yuvarlak simge düğmesinin ölçüsünü almasın */
+.timer-alarm-actions .btn.ghost { width: auto; height: auto; border-radius: 12px; font-size: inherit; }
 .timer-end-alert { position: fixed; z-index: 65; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(460px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; border: 2px solid var(--accent-line); background: var(--surface); color: var(--text); box-shadow: 0 8px 28px rgba(40, 20, 70, .25); font-weight: 800; }
 .timer-end-alert[hidden] { display: none; }
 .timer-end-alert span { flex: 1; }
@@ -2249,6 +2258,70 @@ body.siir-acik { overflow: hidden; }
 :root[data-tema="zambak"] .timer-card .timer-time { color: var(--pink-ink); }
 :root[data-tema="zambak"] .timer-card #timer-duration-label, :root[data-tema="zambak"] .timer-card .timer-sub { color: #f0b9dc; }
 
+/* Yılbaşı teması: kış gecesi laciverdi, Noel kırmızısı, altın ve çam yeşili. Koyu temanın üstüne kendi renkleri.
+   Süsler: fonda kar taneleri, kartların ve sekme çubuğunun üstünde kar, karşılama kartının köşesinde süslü çam dalı,
+   kartların arkasında yağan kar (js/yilbasi.js). Seçili sekme ve ana düğmeler şeker kamışı gibi kırmızı-beyaz.
+   Sahne de yılbaşına girer (js/scene.js): büyük çam, şapkalı kediler, ışıklı ve bacası tüten ev, gece Noel Baba. */
+:root[data-tema="yilbasi"] {
+  --yb-desen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cpath d='M38 42L45 42M42.2 42L43.9 43.4M42.2 42L43.9 40.6M38 42L41.5 48.1M40.1 45.6L39.7 47.8M40.1 45.6L42.2 46.4M38 42L34.5 48.1M35.9 45.6L33.8 46.4M35.9 45.6L36.3 47.8M38 42L31 42M33.8 42L32.1 40.6M33.8 42L32.1 43.4M38 42L34.5 35.9M35.9 38.4L36.3 36.2M35.9 38.4L33.8 37.6M38 42L41.5 35.9M40.1 38.4L42.2 37.6M40.1 38.4L39.7 36.2' stroke='%23ffffffcc' stroke-width='1.3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M184 30L188.5 30M186.7 30L187.8 30.9M186.7 30L187.8 29.1M184 30L186.3 33.9M185.3 32.3L185.1 33.8M185.3 32.3L186.7 32.8M184 30L181.8 33.9M182.7 32.3L181.3 32.8M182.7 32.3L182.9 33.8M184 30L179.5 30M181.3 30L180.2 29.1M181.3 30L180.2 30.9M184 30L181.8 26.1M182.7 27.7L182.9 26.2M182.7 27.7L181.3 27.2M184 30L186.3 26.1M185.3 27.7L186.7 27.2M185.3 27.7L185.1 26.2' stroke='%23ffffffaa' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3Cpath d='M126 150L134 150M130.8 150L132.8 151.6M130.8 150L132.8 148.4M126 150L130 156.9M128.4 154.2L128 156.7M128.4 154.2L130.8 155M126 150L122 156.9M123.6 154.2L121.2 155M123.6 154.2L124 156.7M126 150L118 150M121.2 150L119.2 148.4M121.2 150L119.2 151.6M126 150L122 143.1M123.6 145.8L124 143.3M123.6 145.8L121.2 145M126 150L130 143.1M128.4 145.8L130.8 145M128.4 145.8L128 143.3' stroke='%23dff0ffcc' stroke-width='1.3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M214 196L219 196M217 196L218.2 197M217 196L218.2 195M214 196L216.5 200.3M215.5 198.6L215.2 200.2M215.5 198.6L217 199.1M214 196L211.5 200.3M212.5 198.6L211 199.1M212.5 198.6L212.8 200.2M214 196L209 196M211 196L209.8 195M211 196L209.8 197M214 196L211.5 191.7M212.5 193.4L212.8 191.8M212.5 193.4L211 192.9M214 196L216.5 191.7M215.5 193.4L217 192.9M215.5 193.4L215.2 191.8' stroke='%23ffffffaa' stroke-width='1.1' stroke-linecap='round' fill='none'/%3E%3Cpath d='M60 204L64 204M62.4 204L63.4 204.8M62.4 204L63.4 203.2M60 204L62 207.5M61.2 206.1L61 207.3M61.2 206.1L62.4 206.5M60 204L58 207.5M58.8 206.1L57.6 206.5M58.8 206.1L59 207.3M60 204L56 204M57.6 204L56.6 203.2M57.6 204L56.6 204.8M60 204L58 200.5M58.8 201.9L59 200.7M58.8 201.9L57.6 201.5M60 204L62 200.5M61.2 201.9L62.4 201.5M61.2 201.9L61 200.7' stroke='%23ffffff99' stroke-width='1' stroke-linecap='round' fill='none'/%3E%3Cg fill='%23ffe6a0cc'%3E%3Ccircle cx='96' cy='72' r='1.5'/%3E%3Ccircle cx='206' cy='110' r='1.3'/%3E%3Ccircle cx='18' cy='128' r='1.2'/%3E%3C/g%3E%3Cg fill='%23ffffff88'%3E%3Ccircle cx='150' cy='60' r='1.3'/%3E%3Ccircle cx='72' cy='122' r='1.1'/%3E%3Ccircle cx='232' cy='18' r='1'/%3E%3Ccircle cx='110' cy='226' r='1.2'/%3E%3Ccircle cx='166' cy='196' r='1'/%3E%3Ccircle cx='8' cy='236' r='1.1'/%3E%3Ccircle cx='248' cy='150' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  --yb-ortu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18'%3E%3Cpath d='M0 8 C8 3 18 2 27 6 C35 1 49 0 58 5 C66 2 78 1 88 6 C96 3 110 3 120 8 L120 12 C114 12 112 15 109 15 C106 15 105 12 98 12 L62 12 C58 12 58 17 54.5 17 C51 17 51 12 47 12 L22 12 C18 12 18 14 15.5 14 C13 14 13 12 9 12 L0 12 Z' fill='%23cfe2fb'/%3E%3Cpath d='M0 7 C8 2 18 1 27 5 C35 0 49 -1 58 4 C66 1 78 0 88 5 C96 2 110 2 120 7 L120 10.5 C113 10.5 110 13 108.5 13 C106.5 13 105 10.5 98 10.5 L62 10.5 C58.5 10.5 57.5 15 54.5 15 C51.5 15 51 10.5 47 10.5 L22 10.5 C18.5 10.5 18 12.5 15.5 12.5 C13 12.5 12.5 10.5 9 10.5 L0 10.5 Z' fill='%23ffffff'/%3E%3Cpath d='M6 6.5 C14 3.5 20 3.5 25 5.5 M64 4 C72 2 80 2 86 4.5' stroke='%23ffffff' stroke-width='1.4' fill='none' opacity='.9'/%3E%3C/svg%3E");
+  --yb-dal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='50' viewBox='0 0 124 50'%3E%3Cpath d='M126 1 Q84 6 34 22' fill='none' stroke='%236b4426' stroke-width='2.8' stroke-linecap='round'/%3E%3Cpath d='M122 3l-3.1 -6.3M122 3l-8.1 1.8M122 3l-1.1 7.2M116.1 4.6l-3.1 -6.2M116.1 4.6l-7.9 1.8M116.1 4.6l-1.1 7.1M110.3 6.2l-3 -6.1M110.3 6.2l-7.8 1.7M110.3 6.2l-1 6.9M104.4 7.8l-3 -5.9M104.4 7.8l-7.6 1.7M104.4 7.8l-1 6.8M98.5 9.3l-2.9 -5.8M98.5 9.3l-7.5 1.7M98.5 9.3l-1 6.6M92.7 10.8l-2.8 -5.7M92.7 10.8l-7.3 1.6M92.7 10.8l-1 6.5M86.8 12.1l-2.8 -5.6M86.8 12.1l-7.2 1.6M86.8 12.1l-1 6.4M80.9 13.4l-2.7 -5.5M80.9 13.4l-7 1.6M80.9 13.4l-0.9 6.2M75.1 14.6l-2.7 -5.3M75.1 14.6l-6.9 1.5M75.1 14.6l-0.9 6.1M69.2 15.6l-2.6 -5.2M69.2 15.6l-6.7 1.5M69.2 15.6l-0.9 6M63.3 16.6l-2.5 -5.1M63.3 16.6l-6.5 1.5M63.3 16.6l-0.9 5.8M57.5 17.5l-2.5 -5M57.5 17.5l-6.4 1.4M57.5 17.5l-0.9 5.7M51.6 18.3l-2.4 -4.8M51.6 18.3l-6.2 1.4M51.6 18.3l-0.8 5.5M45.7 19l-2.4 -4.7M45.7 19l-6.1 1.3M45.7 19l-0.8 5.4M39.9 19.7l-2.3 -4.6M39.9 19.7l-5.9 1.3M39.9 19.7l-0.8 5.3M34 20.4l-2.2 -4.5M34 20.4l-5.8 1.3M34 20.4l-0.8 5.1' fill='none' stroke='%232f8a5c' stroke-width='2.3' stroke-linecap='round'/%3E%3Cpath d='M122 3l-8.1 1.8M116.1 4.6l-7.9 1.8M110.3 6.2l-7.8 1.7M104.4 7.8l-7.6 1.7M98.5 9.3l-7.5 1.7M92.7 10.8l-7.3 1.6M86.8 12.1l-7.2 1.6M80.9 13.4l-7 1.6M75.1 14.6l-6.9 1.5M69.2 15.6l-6.7 1.5M63.3 16.6l-6.5 1.5M57.5 17.5l-6.4 1.4M51.6 18.3l-6.2 1.4M45.7 19l-6.1 1.3M39.9 19.7l-5.9 1.3M34 20.4l-5.8 1.3' fill='none' stroke='%235cc48a' stroke-width='1.3' stroke-linecap='round'/%3E%3Cline x1='104' y1='6' x2='104' y2='17.4' stroke='%23e8c877' stroke-width='1'/%3E%3Crect x='102.3' y='16.8' width='3.5' height='2.6' rx='.8' fill='%23e8c877'/%3E%3Ccircle cx='104' cy='24' r='4.6' fill='%236cc4ff'/%3E%3Ccircle cx='102.4' cy='22.4' r='1.3' fill='%23fff' opacity='.6'/%3E%3Cline x1='82' y1='10' x2='82' y2='27' stroke='%23e8c877' stroke-width='1'/%3E%3Crect x='79.3' y='26.4' width='5.3' height='2.6' rx='.8' fill='%23e8c877'/%3E%3Ccircle cx='82' cy='36' r='7' fill='%23e8414e'/%3E%3Ccircle cx='79.5' cy='33.5' r='2' fill='%23fff' opacity='.6'/%3E%3Cline x1='58' y1='16' x2='58' y2='32.6' stroke='%23e8c877' stroke-width='1'/%3E%3Crect x='55.9' y='32' width='4.1' height='2.6' rx='.8' fill='%23e8c877'/%3E%3Ccircle cx='58' cy='40' r='5.4' fill='%23ffd84d'/%3E%3Ccircle cx='56.1' cy='38.1' r='1.5' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='38' cy='24' r='2.7' fill='%23e8414e'/%3E%3Ccircle cx='41.6' cy='26.6' r='2.7' fill='%23c5303f'/%3E%3Ccircle cx='38.6' cy='28.8' r='2.5' fill='%23e8414e'/%3E%3Cpath d='M41 21 q6 -5 11 -1 q-6 3 -11 1z M35 21 q-4 -5 0 -9 q3 5 0 9z' fill='%232f8a5c'/%3E%3C/svg%3E");
+  --yb-kirmizi: linear-gradient(180deg, #ff707c 0%, #e8414e 55%, #cc3040 100%);
+  --yb-serit: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .17) 0 7px, rgba(255, 255, 255, 0) 7px 14px);
+  --bg: #071631; --bg-top: #0b1f45; --bg-bottom: #081229;
+  --stars: var(--yb-desen); --stars-opacity: .55;
+  --surface: #0f2348; --surface-2: #132a55; --surface-3: #1a3462; --surface-3h: #223f73;
+  --input-bg: #0b1c3d; --input-line: #2f4c86; --line: #1e3a6c; --line-strong: #2f4f8c; --track: #19305e;
+  --text: #f4f8ff; --muted: #bccbe8; --faint: #5873a3;
+  --accent: #ffd56b; --accent-grad: linear-gradient(180deg, #ffe08a, #ffc04d); --accent-edge: #a8741d; --on-accent: #2a1a05;
+  --accent-ink: #ffdb8c; --accent-soft: rgba(255, 213, 107, .12); --accent-line: rgba(255, 213, 107, .45);
+  --ring: #ffd56b; --gold2: #ff6b78; --focus: #ffd56b;
+  --pink: #ff6b7a; --pink-ink: #ff9ba6; --pink-soft: rgba(255, 107, 122, .15);
+  --mint: #5fd3a3; --mint-ink: #8ae8bf; --mint-soft: rgba(95, 211, 163, .14);
+  --lav: #9db4ff; --lav-ink: #c3d1ff; --lav-soft: rgba(157, 180, 255, .15);
+  --blue: #6cc4ff; --blue-ink: #a3dbff; --blue-soft: rgba(108, 196, 255, .13);
+  --tabbar-bg: rgba(8, 21, 46, .97); --chart-grid: rgba(255, 255, 255, .08);
+  --bar-grad: linear-gradient(180deg, #ffd56b, #ff6b78 55%, #5fd3a3);
+  --welcome-bg: linear-gradient(135deg, #0f3a3e 0%, #12295a 52%, #3a1736 100%); --welcome-line: #2b4f7e;
+  --love-bg: linear-gradient(135deg, #1a2457, #4a1730); --love-line: rgba(255, 107, 122, .35);
+  --hud-bg: rgba(6, 16, 38, .6); --hud-bg-strong: rgba(6, 16, 38, .84);
+  --overlay: rgba(3, 9, 24, .82);
+}
+:root[data-tema="yilbasi"] body::after { background: #071631; }
+:root[data-tema="yilbasi"] .card > h2, :root[data-tema="yilbasi"] .card > summary { color: #ffd98a; }
+:root[data-tema="yilbasi"] .seg button.active { background: var(--surface-3h); box-shadow: inset 0 0 0 1px var(--accent-line); }
+/* şeker kamışı: seçili sekme ve ana düğmeler */
+:root[data-tema="yilbasi"] .tabs button.active,
+:root[data-tema="yilbasi"] .btn.primary,
+:root[data-tema="yilbasi"] .plan-go { background: var(--yb-serit), var(--yb-kirmizi); color: #fff; text-shadow: 0 1px 0 rgba(120, 10, 25, .45); }
+:root[data-tema="yilbasi"] .btn.primary, :root[data-tema="yilbasi"] .plan-go { box-shadow: 0 3px 0 #8f1f2c; }
+:root[data-tema="yilbasi"] .btn.primary:active { box-shadow: 0 1px 0 #8f1f2c; }
+:root[data-tema="yilbasi"] .goal-ring:not(.done) { background: conic-gradient(from 0deg, #e8414e, #ffd56b, #5fd3a3 calc(var(--p) * 1%), var(--track) 0); }
+/* sayaç: halka Noel kırmızısı, rakamlar kar beyazı; molada yeşil kalır */
+:root[data-tema="yilbasi"] .timer-card .ring-fg:not(.break) { stroke: #ff5d6c; }
+:root[data-tema="yilbasi"] .timer-card .phase:not(.break) { color: #ff8a95; }
+/* kartların ve sekme çubuğunun üstünde kar; iki ucu incelir */
+:root[data-tema="yilbasi"] .card:not(.siir-card) { position: relative; }
+/* takvim kartının spirali, günün sayfasının bandı kendi süsü; onlara kar konmaz */
+:root[data-tema="yilbasi"] .card:not(.siir-card):not(.takvim-card):not(.takvim-gun)::before,
+:root[data-tema="yilbasi"] .tabs::before {
+  content: ''; position: absolute; left: 10px; right: 10px; top: -7px; height: 18px;
+  background: var(--yb-ortu) 0 0 / 120px 18px repeat-x; pointer-events: none; z-index: 1;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+:root[data-tema="yilbasi"] .tabs::before { top: -8px; left: 14px; right: 14px; }
+/* karşılama kartı: köşedeki yıldızların yerine süslü çam dalı */
+:root[data-tema="yilbasi"] .welcome::after {
+  content: ''; top: 0; right: 0; width: 124px; height: 50px; opacity: 1;
+  background: var(--yb-dal) no-repeat right top / contain;
+}
+:root[data-tema="yilbasi"] .welcome-title { padding-right: 112px; }
+/* Küçük Dünya kartı: mor yerine karlı gece mavisi */
+:root[data-tema="yilbasi"] .dunya-kart { background: linear-gradient(135deg, #0d2247, #17346a 60%, #3a1736); border-color: #34558f; }
+/* kartların arkasında yağan kar (js/yilbasi.js) */
+.yb-kar { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
 /* Müzik: akıcı ve hızlı his. Dokununca hafif basılma, çalan şarkıda ses çubukları, yeni kapak ve şarkı adı yumuşakça gelir,
    şarkılar yüklenirken iskelet satırlar; kaydırma kutunun içinde kalır, uzun listeler yalnızca görünen kısmı çizer. */
 .sp-item, .sp-song-pick, .sp-live-controls .btn { transition: transform .12s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
@@ -2295,6 +2368,7 @@ body.siir-acik { overflow: hidden; }
 }
 :root[data-theme="dark"] .takvim-card { --tk-ring-a: #7d84c4; --tk-ring-b: #e8e9ff; --tk-hole: #05081f; --tk-gold: #ffd84d; }
 :root[data-tema="zambak"] .takvim-card { --tk-ring-a: #b98a35; --tk-ring-b: #ffe9a8; --tk-hole: #020617; --tk-gold: #ffd56b; }
+:root[data-tema="yilbasi"] .takvim-card { --tk-ring-a: #b98a35; --tk-ring-b: #ffe9a8; --tk-hole: #050d24; --tk-gold: #ffd56b; }
 .tk-wire { position: absolute; top: -11px; left: 22px; right: 22px; display: flex; justify-content: space-between; pointer-events: none; }
 .tk-wire i { position: relative; width: 7px; height: 26px; border-radius: 4px; background: linear-gradient(90deg, var(--tk-ring-a), var(--tk-ring-b) 45%, var(--tk-ring-a)); box-shadow: 0 2px 2px rgba(20, 10, 40, .25); }
 .tk-wire i::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--tk-hole); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); z-index: -1; }

@@ -6,6 +6,17 @@
 
 const SURUMLER = /*SURUMLER*/[
 {
+  "surum": "2.15",
+  "tarih": "2026-12-19",
+  "baslik": "Yılbaşı geldi",
+  "notlar": [
+    "🎄 Ayarlar → Görünüm'de yeni bir tema: Yılbaşı. Karlı bir kış gecesi; Noel kırmızısı, altın ve çam yeşili. Kartların üstünde kar var, arkada kar taneleri yağar.",
+    "🌲 Sahne de süslenir: koca yıldızlı, ışıl ışıl bir çam ağacı ve altında hediyeler. Luna, Vesper ve Güçlü Noel şapkalarını takar; evin çatısı ışıklanır, bacası tüter. Gece arada bir Noel Baba kızağıyla gökten geçer 🦌",
+    "🌙 Yılbaşı temasında uyarılar dolunaylı gece kartında gelir; takvimin halkaları altın olur.",
+    "🔧 Ayarlar'daki sayaç uyarısının \"Durdur\" düğmesi artık yerine sığıyor; geniş ekranlarda evin çatısı da tam görünüyor."
+  ]
+},
+{
   "surum": "2.14.7",
   "tarih": "2026-11-03",
   "baslik": "Uyarılar yeni kartlarında",

@@ -98,11 +98,13 @@
   function applyTheme() {
     const t = D().settings.theme, root = document.documentElement;
     const zambak = t === 'zambak'; // şiirdeki gece: koyu temanın üstüne kendi renkleri
-    const dark = zambak || t === 'dark' || (t === 'auto' && Scene.sunInfo().elev < -4);
-    const v = dark ? 'dark' : 'light', tema = zambak ? 'zambak' : '';
+    const yilbasi = t === 'yilbasi'; // kış gecesi: Noel kırmızısı, altın, kar (süsleri js/yilbasi.js)
+    const dark = zambak || yilbasi || t === 'dark' || (t === 'auto' && Scene.sunInfo().elev < -4);
+    const v = dark ? 'dark' : 'light', tema = zambak ? 'zambak' : yilbasi ? 'yilbasi' : '';
     // durum çubuğu rengi: sayfa açılış ekranının koyu rengiyle başlar, ilk çağrıda temaya geçer
-    const meta = document.querySelector('meta[name="theme-color"]'), bar = zambak ? '#050d24' : dark ? '#21182f' : '#f3ecfb';
+    const meta = document.querySelector('meta[name="theme-color"]'), bar = zambak ? '#050d24' : yilbasi ? '#071631' : dark ? '#21182f' : '#f3ecfb';
     if (meta && meta.content !== bar) meta.content = bar;
+    if (window.LunaYilbasi) LunaYilbasi.guncelle(yilbasi);
     if (root.dataset.theme === v && (root.dataset.tema || '') === tema) return;
     root.dataset.theme = v;
     if (tema) root.dataset.tema = tema; else delete root.dataset.tema;
@@ -826,7 +828,7 @@
       .map((h) => h.hour);
   }
   // Luna'nın uyarı kartı (tarayıcının düz "Tamam / İptal" kutusu yerine): temaya göre çizimli başlık (açık temada leylak,
-  // silme ve AYT'de pembe; koyu temada mor bahçe; zambakta dolunay), ortada simge, yıldızlı ayraç, iki düğme.
+  // silme ve AYT'de pembe; koyu temada mor bahçe; zambakta ve yılbaşında dolunay), ortada simge, yıldızlı ayraç, iki düğme.
   // Kendi katmanında açılır: altındaki pencere (ör. oturum düzenleme) olduğu gibi kalır.
   // Evet'e basılırsa true döner; Vazgeç, boşluğa dokunmak, Esc ya da geri tuşu false.
   function ask({ icon = '🐾', tone = '', title, text = '', tip = '', yes = 'Evet', no = 'Vazgeç' }) {
