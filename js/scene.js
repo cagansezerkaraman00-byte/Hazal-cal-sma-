@@ -780,7 +780,7 @@ const Scene = (() => {
   let onStar = null, ourStar = null; // şiirdeki "o parlayan yıldız": gece evin üstünde parlar, dokununca şiir açılır
   let eveningVisitDay = ''; let bubbleSpeaker = 'luna';
   // yılbaşı: büyük çam (yeri ve tepesi), evin çatısındaki ışıklar, gökten inen Noel Baba
-  let pine = null, houseBulbs = [], ybTema = false, santa = null, nextSanta = U.rand(14, 28), santaT = 0;
+  let ybTema = false;
 
   // ---------- Renk yardımcıları ----------
   function hex2rgb(h) {
@@ -1092,9 +1092,10 @@ const Scene = (() => {
     buildFlowers(r);
     // tepedeki küçük kulübe (gece penceresi yanar, kış/sonbahar akşamı bacası tüter)
     const hx0 = Math.round(W * 0.6);
-    house = W > 120 || (ev.yilbasi && W > 80) ? { x: hx0, y: Math.min(hillFar[hx0], hillFar[Math.min(W - 1, hx0 + 11)]) - HOUSE.length + 2 } : null;
+    house = !ev.yilbasi && W > 120 ? { x: hx0, y: Math.min(hillFar[hx0], hillFar[Math.min(W - 1, hx0 + 11)]) - HOUSE.length + 2 } : null;
     // küçük ekranda kulübe çizilmez: yıldız yine de gökte, aynı yerde parlar
     ourStar = house ? { x: house.x + 6, y: Math.max(5, house.y - 13) } : { x: Math.round(W * 0.62), y: Math.max(5, Math.round(groundY * 0.3)) };
+    winter.position();
     butterflies = [0, 1, 2].map((i) => ({ x: r() * W, y: groundY - 10 - r() * 10, ph: r() * 6.28, c: i % 4, vx: 0 }));
     applyWeather();
   }
@@ -1313,7 +1314,7 @@ const Scene = (() => {
     const r = seeded(77);
     treeBulbs = [];
     flagPos = null;
-    if (ev.yilbasi) return; // yerine büyük süslü çam (buildDeco → drawPine)
+    if (ev.yilbasi) return; // Çamı kış dekoru çizer.
     g.fillStyle = trunk;
     g.fillRect(tx, ty - 14, 3, 14);
     if (SE.snow) {
@@ -1379,7 +1380,7 @@ const Scene = (() => {
 
   // Özel gün süsleri: üstte asılı süs ipi (bayram fenerleri / bayraklar / yılbaşı ışıkları / kalpler)
   function buildDeco() {
-    decoBulbs = []; houseBulbs = []; pine = null;
+    decoBulbs = [];
     const style = ev.ramazan || ev.kurban ? 'fener' : ev.ulusal ? 'bayrak' : ev.yilbasi ? 'isik' : ev.sevgililer ? 'kalp' : null;
     if (!style) { decoCv = null; return; }
     decoCv = decoCv && decoCv.width === W && decoCv.height === H ? decoCv : makeCanvas(W, H);
@@ -1406,77 +1407,6 @@ const Scene = (() => {
       for (let x = 6; x < W - 3; x += 12) g.drawImage(SP.kalp, x - 1, yAt(x) + 1);
     } else {
       for (let x = 2; x < W - 1; x += 5) decoBulbs.push([x, yAt(x) + 1]);
-      drawPine(g);
-      // kulübenin çatısı boydan boya ışıklı: iki yamaç ve saçak
-      if (house) {
-        for (let j = 0; j < 6; j++) {
-          const row = HOUSE[j], a = row.indexOf('r'), b = row.lastIndexOf('r');
-          houseBulbs.push([house.x + a, house.y + j]);
-          if (j >= 2 && b > a) houseBulbs.push([house.x + b, house.y + j]);
-        }
-        for (let x = 3; x < 11; x += 2) houseBulbs.push([house.x + x, house.y + 5]);
-      }
-    }
-  }
-
-  // Büyük süslü çam (yılbaşı): dört kat dal, kışın dallarda kar, renkli toplar, üstünde dolanan ışık ipi (treeBulbs),
-  // dibinde irili ufaklı hediyeler. Tepesindeki koca yıldız her karede parlar (drawDeco).
-  const PINE_KAT = [[0, 12, 6], [6, 23, 10], [14, 36, 15], [25, 50, 20]]; // [tepe, alt, yarı genişlik]
-  const PINE_HEDIYE = [[-25, 8, 6, '#e8414e', '#ffd84d'], [-17, 7, 9, '#6cc4ff', '#ffffff'], [-9, 6, 4, '#ffd84d', '#e8414e'], [3, 9, 6, '#5fd3a3', '#ff5d6c'], [12, 6, 4, '#c49bff', '#ffd84d'], [19, 7, 5, '#ff5d6c', '#ffffff'], [-2, 4, 3, '#6cc4ff', '#ffd84d']];
-  const TOP_RENK = ['#ff5d6c', '#ffd84d', '#6cc4ff', '#c49bff', '#5fd3a3', '#ffffff'];
-  function drawPine(g) {
-    const SE = SEASON[season] || SEASON.yaz;
-    // alçak sahnede (yan çevrilmiş telefon) yıldızı dahil sığacak kadar küçülür; sağ kenara taşmaz
-    const k = U.clamp((groundY - 12) / 54, 0.45, 1);
-    const kat = PINE_KAT.map(([a, b, hw]) => [Math.round(a * k), Math.round(b * k), Math.max(3, Math.round(hw * k))]);
-    const gy = groundY, top = gy - Math.round(54 * k), tx = Math.min(Math.round(W * 0.83), W - kat[3][2] - 3);
-    pine = { x: tx, top };
-    const koyu = dim('#1b4d33'), orta = dim('#2b7448'), acik = dim('#4da868'), kar = mixHex('#9aa3c4', '#ffffff', light);
-    g.fillStyle = dim('#6b4426'); g.fillRect(tx - 1, top + kat[3][1], 3, gy - top - kat[3][1] + 1);
-    for (const [a, b, hw] of kat) {
-      for (let y = a; y <= b; y++) {
-        const w = Math.max(1, Math.round((hw * (y - a + 1)) / (b - a + 1)));
-        g.fillStyle = orta; g.fillRect(tx - w, top + y, w * 2 + 1, 1);
-        g.fillStyle = koyu; g.fillRect(tx + 1 + (w >> 1), top + y, w - (w >> 1), 1);
-        g.fillStyle = acik; g.fillRect(tx - w, top + y, 1, 1);
-      }
-      g.fillStyle = koyu; // katın dişli alt kenarı
-      for (let x = -hw + 1; x < hw; x += 2) g.fillRect(tx + x, top + b + 1, 1, 1);
-      if (SE.snow) { // kışın her katın üstünde kar
-        g.fillStyle = kar;
-        for (let x = -hw; x <= hw - 2; x += 1) if ((x + hw) % 4 !== 3) g.fillRect(tx + x, top + b - ((x + hw) % 4 === 1 ? 1 : 0), 1, 1);
-        g.fillRect(tx, top + a, 1, 1);
-      }
-    }
-    // ışık ipi: her katta soldan sağa aşağı inen bir sıra
-    treeBulbs = [];
-    for (const [a, b, hw] of kat) {
-      const y0 = a + Math.round((b - a) * 0.35), y1 = b - 2;
-      for (let x = -hw + 2; x <= hw - 2; x += 2) {
-        const t = (x + hw) / (2 * hw), y = Math.round(y0 + (y1 - y0) * t);
-        const wy = Math.max(1, Math.round((hw * (y - a + 1)) / (b - a + 1)));
-        if (Math.abs(x) <= wy - 1) treeBulbs.push([tx + x, top + y]);
-      }
-    }
-    // toplar: her katta birkaç tane, ışıkların arasında (her açılışta aynı yerde)
-    const r = seeded(1231);
-    kat.forEach(([a, b, hw], i) => {
-      for (let j = 0; j < 2 + i; j++) {
-        const y = Math.round(a + (b - a) * (0.45 + r() * 0.5)), wy = Math.round((hw * (y - a + 1)) / (b - a + 1)) - 2;
-        if (wy < 1) continue;
-        const x = Math.round((r() * 2 - 1) * wy), c = TOP_RENK[(i * 3 + j) % TOP_RENK.length];
-        if (treeBulbs.some(([bx, by]) => Math.abs(bx - tx - x) + Math.abs(by - top - y) < 2)) continue;
-        g.fillStyle = dim(c, 0.45); g.fillRect(tx + x, top + y, 2, 2);
-        g.fillStyle = dim(mixHex(c, '#ffffff', 0.55), 0.45); g.fillRect(tx + x, top + y, 1, 1);
-      }
-    });
-    // hediyeler
-    for (const [dx, w, h, b, r] of PINE_HEDIYE) {
-      const x = tx + dx, y = gy - h + 1, cx = x + (w >> 1);
-      g.fillStyle = dim(b, 0.55); g.fillRect(x, y, w, h);
-      g.fillStyle = dim(mixHex(b, '#000000', 0.25), 0.55); g.fillRect(x, y + h - 1, w, 1); g.fillRect(x + w - 1, y, 1, h);
-      g.fillStyle = dim(r, 0.55); g.fillRect(cx, y, 1, h); g.fillRect(x, y + Math.max(1, h >> 1) - (h > 4 ? 1 : 0), w, 1);
-      g.fillRect(cx - 1, y - 1, 1, 1); g.fillRect(cx + 1, y - 1, 1, 1); // fiyonk
     }
   }
 
@@ -1520,7 +1450,7 @@ const Scene = (() => {
       else ctx.drawImage(SP.star, s.x - 1, s.y - 1);
     }
     // bizim yıldızımız: evin üstünde, ötekilerden iri ve sıcak; yavaşça nefes alır gibi parlar
-    if (ourStar && onStar) {
+    if (!ev.yilbasi && ourStar && onStar) {
       const tw = 0.7 + 0.3 * Math.sin(time * 1.3), { x, y } = ourStar, arm = tw > 0.93 ? 4 : 3;
       ctx.globalAlpha = vis * (0.12 + 0.12 * tw);
       disc(ctx, x, y, 4, '#ffe08a');
@@ -1934,7 +1864,8 @@ const Scene = (() => {
       ['happy','proud'].includes(L.emote.mood) ? Math.round(Math.sin(time * 5)) : 0;
     const stepBob=!reducedMotion && L.state==='walk' ? Math.round(Math.sin(L.ft*12)) : 0;
     const playLean=!reducedMotion && L.state==='bat' ? Math.round(Math.sin(L.ft*18)) : 0;
-    ctx.drawImage(g.c, g.left + wig + playLean, g.top + bob + stepBob);
+    if(ev.yilbasi)winter.crisp(ctx,g.c,g.left+wig+playLean,g.top+bob+stepBob);
+    else ctx.drawImage(g.c, g.left + wig + playLean, g.top + bob + stepBob);
     // yılbaşında Noel şapkası
     if (ev.yilbasi) {
       const top = HEAD_TOP[poseName()] ?? 0;
@@ -2181,7 +2112,8 @@ const Scene = (() => {
       ctx.fillRect(g.left + 2, groundY + 1, g.p.w - 4, 1);
       ctx.globalAlpha = 1;
       const bob = !reducedMotion && f.emote && f.emote.until > time && f.emote.mood === 'happy' ? Math.round(Math.sin(time*6)) : 0;
-      ctx.drawImage(g.c, g.left, g.top + bob);
+      if(ev.yilbasi)winter.crisp(ctx,g.c,g.left,g.top+bob);
+      else ctx.drawImage(g.c, g.left, g.top + bob);
       // yılbaşında Vesper Luna'nın şapkasından, Güçlü kendi küçük şapkasından takar
       if (ev.yilbasi) {
         if (f.kind === 'vesper') ctx.drawImage(SP.sapka[f.dir > 0 ? 0 : 1], Math.round(f.x - 4), g.top + bob + (HEAD_TOP[g.pose] ?? 0));
@@ -2194,13 +2126,12 @@ const Scene = (() => {
   // ---------- Süsler ve mevsim canlılığı (her kare, hafif) ----------
   function drawDeco() {
     if (decoCv) { ctx.globalAlpha = 1; ctx.drawImage(decoCv, 0, 0); }
-    const tw = Math.floor(time * 2);
     // yılbaşı ışıkları: ipte ve ağaçta sırayla yanıp söner
     if (ev.yilbasi) {
-      const list = decoBulbs.concat(treeBulbs, houseBulbs), ipte = decoBulbs.length;
+      const list = decoBulbs, ipte = decoBulbs.length;
       for (let i = 0; i < list.length; i++) {
         const [x, y] = list[i];
-        const c = BULBS[(i + tw) % BULBS.length];
+        const c = ['#ffae58','#ffe495','#ff939e','#fff1b7'][i%4];
         // gece hafif ışık halesi (ağaçta ve evde daha hafif: dallar ve çatı seçilsin)
         if (night > 0.2) { ctx.globalAlpha = (i < ipte ? 0.25 : 0.1) * night; ctx.fillStyle = c; ctx.fillRect(x - 1, y - 1, 3, 3); }
         ctx.globalAlpha = 0.7 + 0.3 * Math.sin(time * 3 + i);
@@ -2209,57 +2140,271 @@ const Scene = (() => {
       }
     }
     if (flagPos) { ctx.globalAlpha = 1; ctx.drawImage(SP.bayrak[Math.floor(time * 3) % 2], flagPos[0] + 1, flagPos[1]); }
-    // çamın tepesindeki koca yıldız: gece ışıl ışıl, arada parıldar
-    if (pine) {
-      const x = pine.x, y = pine.top - 4, nefes = 0.75 + 0.25 * Math.sin(time * 1.8);
-      const isil = Math.max(0.35, night);
-      ctx.globalAlpha = 0.22 * isil * nefes; disc(ctx, x, y, 8, '#ffe08a');
-      ctx.globalAlpha = 0.3 * isil * nefes; disc(ctx, x, y, 5, '#fff1b8');
-      ctx.globalAlpha = 1; ctx.drawImage(SP.ybYildiz, x - 4, y - 4);
-      if (Math.sin(time * 1.1) > 0.82) { // ışık huzmesi
-        ctx.fillStyle = '#ffffff';
-        for (let i = 6; i <= 8; i++) { ctx.globalAlpha = (9 - i) / 4; ctx.fillRect(x, y - i, 1, 1); ctx.fillRect(x - i, y, 1, 1); ctx.fillRect(x + i, y, 1, 1); }
+    ctx.globalAlpha = 1;
+  }
+
+
+  // Yılbaşı dekoru 224 × 106 birim. Kediler her zaman gerçek sahne koordinatlarında kalır.
+  const winter = (() => {
+    let lightsOn=true, flightTime=0, layer, brush;
+    const home={x:123,y:43}, tree={x:186,top:43}, star={x:135,y:31};
+    function cottage(c,t,n,s){
+     const {x,y}=home, dark='#241f40', wood=n>.4?'#84506a':'#bd7363', wall=n>.4?'#bc777a':'#f3bd8b', lit=lightsOn;
+     c.save();c.translate(x,y);
+     function r(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+     function glow(x,y,d,a){let b=c.createRadialGradient(x,y,0,x,y,d);b.addColorStop(0,'rgba(255,160,64,'+a+')');b.addColorStop(1,'rgba(255,152,65,0)');r(x-d,y-d,d*2,d*2,b)}
+     slope(c,t,lit);
+     for(let i=0;i<7;i++) {let a=(t*2+i*2.6)%18;c.globalAlpha=(1-a/18)*.55;r(23+a*.45+Math.sin(a*.6+t),4-a,2+Math.floor(a/5),2,'#e4d6ef')}
+     c.globalAlpha=1;
+     r(22,4,5,9,dark);r(23,4,3,7,wood);r(21,3,7,2,dark);r(21,3,7,1,s?'#fff':wall);
+     r(0,13,31,13,dark);r(1,14,17,10,wall);r(19,15,11,9,wood);
+     for(let i=0;i<12;i++){
+     let a=9-i,b=11+i;
+     r(a,2+i,15+2*i,1,dark);r(a+1,2+i,13+2*i,1,s?'#a497bd':['#633959','#864364','#ad5068'][i%3]);
+     r(a+2,2+i,Math.max(0,b-a-3),1,wall);
+     r(a,2+i,2,1,s?'#fffaff':'#ffaf83');r(b,2+i,2,1,s?'#d2dafa':'#de746d');
+     for(let j=b+3+i%2;j<22+i;j+=5)r(j,2+i,2,1,s?'#c5ceef':'#bc6876')
+     }
+     r(-2,14,4,1,dark);r(18,14,15,1,dark);r(8,9,5,4,dark);r(9,10,3,2,lit?'#ffce75':'#706193');
+     r(12,16,5,9,dark);r(13,17,3,7,'#62405b');r(15,21,1,1,'#ffcc79');
+     for(let i of [2,21]){
+     r(i,15,9,8,dark);r(i+1,16,7,6,lit?'#ffbc66':'#53507e');
+     if(lit){r(i+1,18,7,4,'#ffe69a');glow(i+4,19,10,.32+.08*Math.sin(t*2))}
+     r(i+4,16,1,6,wood);r(i+1,18,7,1,wood);
+     r(i+1,16,1+(Math.sin(t*2+i)>.65),4,'#c4566b');r(i,23,9,1,s?'#f8f7ff':'#e38a76')
+     }
+     if(lit && t%12<6){let v=Math.max(0,Math.min(1,t%12,6-t%12));c.save();c.beginPath();c.rect(22,16,7,6);c.clip();let j=23-Math.round(4*v);r(23,j,5,4,dark);r(23,j-1,1,1,dark);r(27,j-1,1,1,dark);if(t%3>.25){r(24,j+1,1,1,'#ffda88');r(26,j+1,1,1,'#ffda88')}c.restore()}
+     if(lit)glow(14,24,14,.38);
+     for(let a of [-5,33]){r(a-4,21,10,1,wood);for(let j=-4;j<7;j+=4)r(a+j,19,1,7,wood);for(let j=-4;j<6;j++){r(a+j,23+Math.sin(j*2),1,4,'#28404b');if(!(j%3))r(a+j,23+Math.sin(j*2),1,1,s?'white':'#ff99ac')}}
+     if(lit){glow(18,18,6,.6);r(18,17,1,2,'#ffed97')}
+     c.restore()
+    }
+    const pix=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
+    function halo(c,x,y,d,color){const g=c.createRadialGradient(x,y,0,x,y,d);g.addColorStop(0,color);g.addColorStop(1,'transparent');pix(c,x-d,y-d,d*2,d*2,g)}
+    function aurora(c,t){
+     c.save();c.globalCompositeOperation='screen';
+     for(let x=0;x<224;x++){
+     const y=24+6*Math.sin(x/25+t*.28)+4*Math.sin(x/15-t*.24);
+     const grad=c.createLinearGradient(0,y-23,0,y+5);grad.addColorStop(0,'transparent');grad.addColorStop(.65,'#8361cb45');grad.addColorStop(.88,'#4cf6e257');grad.addColorStop(1,'transparent');
+     c.globalAlpha=.52+.27*Math.sin(x*.1+t*.4)+.12*Math.sin(x*.7);pix(c,x,y-24,1,30,grad)
+     }c.restore()
+    }
+    function snowbank(c,t){
+     for(let x=0;x<224;x++){
+     let y=94+Math.round(1.5*Math.sin(x/10)+Math.sin(x/6));
+     pix(c,x,y,1,106-y,'#8897c7');pix(c,x,y,1,2,'#cad6f7');pix(c,x,101+Math.round(1.5*Math.sin(x/12)),1,7,'#6979a7')
+     }
+     for(let i=0;i<41;i++)pix(c,i*37%224,97+i*29%9,2,1,Math.sin(i+t)>0?'#b8cff0':'#7183b3');
+     for(let [x,h,color] of [[151,6,'#ef4c68'],[161,9,'#53b5b2'],[171,5,'#bc69bf'],[194,7,'#d73651'],[204,5,'#7299f9']]){
+     pix(c,x,100-h,8,h,color);pix(c,x-1,99-h,10,2,color);pix(c,x+3,99-h,2,h+1,'#ffe085');
+     pix(c,x+1,98-h,2,1,'#fff4af');pix(c,x+5,98-h,2,1,'#fff4af')
+     }
+     for(let x of [9,150,217]){
+     pix(c,x,84,2,13,'#44395a');pix(c,x-2,82,6,7,'#442941');pix(c,x-1,83,4,5,'#ffb650');pix(c,x,83,1,5,'#fff1be');pix(c,x-3,81,8,1,'#e6e5ff');pix(c,x-1,80,4,1,'#ccdafa');halo(c,x+1,85,10,'#ffb83f91')
+     }
+    }
+    function garland(c,t,p,a){
+     const colors=['#ff6b87','#ffd777','#62f9e2','#ffabca'];
+     function light(x,y,i){const v=colors[i%4];halo(c,x,y,4+Math.round(Math.sin(t*2+i)),v+'88');pix(c,x,y,2,2,v);pix(c,x,y,1,1,'#fffde1')}
+     for(let j=0;j<4;j++){
+     let d=4+j*4;
+     for(let i=-d;i<=d;i++){
+     let x=p.x+i,y=p.top+9+11*j+Math.round(3*Math.cos(i/d*1.6)+i*.13);
+     pix(c,x,y,1,1,'#efad5d');if((i+d)%5===0)light(x,y,j*3+i+d)
+     }}
+     for(let i=0;i<9;i++)light(a.x-1+i*4,a.y+14+(i%2),i);
+     for(let i=0;i<12;i++)halo(c,2+20*i,4+Math.round(5*Math.sin(Math.PI*((2+20*i)%75)/75)),5,'#ffca6259')
+    }
+    let nextFlight=35+Math.random()*25;
+    function occasionalFlight(c,t){
+     if(t<nextFlight)return;
+     if(t-nextFlight>12.5){nextFlight=t+90+Math.random()*90;return}
+     flight(c,t-nextFlight)
+    }
+    function flight(c,t){
+     if(t>12.5)return;
+     const x=Math.round(-66+24*t),y=Math.round(18+2*Math.sin(t*.88)+Math.sin(t*2));
+     const r=(a,b,w,h,col)=>pix(c,x+a,y+b,w,h,col), white='#fff7e7',red='#e43252',gold='#ffd16a';
+     for(let i=0;i<36;i++){c.globalAlpha=1-i/36;r(-i+1,14+Math.sin(t*4+i)*i*.12+i*.2,1,1,i%2?white:gold)}c.globalAlpha=1;
+     r(-2,5,11,8,'#9d543a');r(0,3,6,3,'#ca8151');r(1,2,4,1,gold);
+     r(8,5,8,7,red);r(8,2,8,5,white);r(10,2,6,3,'#ffba8e');r(14,3,1,1,'#331c34');r(14,4,3,1,'#ff7c74');
+     r(8,-1,8,3,red);r(6,-2,7,2,red);r(7,1,10,1,white);r(5,-1,2,2,white);
+     const hand=Math.round(2*Math.sin(t*6));r(16,7,3,2,red);r(18,5+hand,2,4-hand,red);r(18,4+hand,2,2,white);
+     r(-3,10,23,3,red);r(-2,13,20,2,'#a52042');r(-3,9,23,1,gold);r(19,8,3,3,gold);r(1,15,2,2,gold);r(15,15,2,2,gold);r(-3,17,24,1,gold);r(20,16,3,1,gold);
+     for(let i=0;i<2;i++){
+     let a=28+i*19,b=Math.round(3*Math.sin(t*3+i))-i*3;
+     for(let j=0;j<10;j++)r(a-9+j,b+9-(i?0:Math.round(b*(10-j)/10))+Math.sin(j*.35)*2,1,1,gold);
+     for(let j of [1,8]){let d=Math.round(2*Math.sin(t*8+i+j*.4));r(a+j,b+9,2,3,'#ab6142');r(a+j+Math.round(d/2),b+11,2,2,'#be7948');r(a+j+d,b+12,2,2,'#efb274');r(a+j+d,b+14,2,1,'#442940')}
+     r(a,b+6,11,5,'#be7043');r(a-2,b+5,3,2,white);r(a+8,b+3,4,6,'#dc9153');r(a+9,b+2,6,4,'#e3a365');r(a+12,b+3,1,1,'#251733');r(a+8,b+6,5,1,red);
+     for(let j of [8,11]){r(a+j,b-2,1,5,gold);r(a+j-2,b,3,1,gold);r(a+j-2,b-1,1,1,gold)}
+     r(a+15,b+4,2,2,red);halo(c,x+a+16,y+b+4,4,'#ff6247ae')
+     }
+    }
+    function slope(c,t,lit){
+     for(let i=-124;i<101;i++){
+     const d=Math.max(0,Math.abs(i-15)-20),y=24+Math.round(35*(1-Math.exp(-d*d/1150)));
+     pix(c,i,y,1,64-y,'#897fa4');pix(c,i,y,1,3,'#f4dfe1');pix(c,i,y+3,1,5,'#c0afd0');
+     }
+     for(let j=0;j<26;j++){
+     let w=2+Math.floor(j*.27),x=14+Math.sin(j*.25)*j*.52;
+     pix(c,x-w,26+j,w*2,1,j%4===0?'#af8290':'#d9acaa');
+     if(j%3===1)pix(c,x-1+2*Math.sin(j),26+j,2,1,'#976f88')
+     }
+     for(let [x,y] of [[-11,30],[-19,40],[39,32]]){
+     pix(c,x,y-6,1,7,'#573742');pix(c,x-1,y-8,3,3,'#ffdf9a');pix(c,x-2,y-9,5,1,'#fff1da');halo(c,x,y-6,7,'#ffae447e')
+     }
+     if(lit)halo(c,14,26,25,'#ffa85299');
+    }
+    function fir(c){
+     c.save();c.translate(186,43);
+     pix(c,-3,41,7,14,'#573744');
+     for(let k=4;k>=0;k--){
+     const y=k*8,w=6+k*4,h=12+2*k;
+     for(let x=-w;x<=w;x++){
+     const u=Math.abs(x)/w,top=y+Math.floor(u*(h-3)),base=y+h-Math.round(1.7*Math.cos(x*.72)+u*2);
+     const depth=Math.max(2,base-top+1);
+     pix(c,x,top,1,depth,'#102639');
+     pix(c,x,top,1,Math.max(1,depth-2),x<0?'#23615b':'#174746');
+     pix(c,x,top,1,Math.max(1,depth-4),x<0?'#378477':'#256358');
+     if(Math.cos(x*.6+k)>.1||u>.7){pix(c,x,top,1,2,'#93c9cb');pix(c,x,top,1,1,'#e8f5f5')}
+     if(x%4===0)pix(c,x,base-2,1,2,'#438978')
+     }}
+     for(let [x,y] of [[-3,8],[5,14],[-7,19],[1,24],[-12,29],[10,28],[-4,35],[14,38],[-15,42],[4,44]]){
+     pix(c,x-1,y,3,4,'#92223e');pix(c,x-2,y+1,4,2,'#ea3750');pix(c,x-1,y,1,1,'#fff8c5')
+     }
+     c.restore()
+    }
+    function softLights(c,t){
+     c.save();c.globalCompositeOperation='screen';
+     const g=c.createLinearGradient(0,6,0,105);g.addColorStop(0,'#42142829');g.addColorStop(.65,'#f65c323b');g.addColorStop(1,'#ff853930');pix(c,0,0,224,106,g);
+     for(let x of [9,150,217])halo(c,x,88,19,'#ff8d39ad');
+     halo(c,186,39,17,'#ffad44ac');halo(c,188,93,24,'#ffae4a75');
+     if(lightsOn)halo(c,136,64,26,'#ff963a7d');
+     for(let j=0;j<10;j++){let x=12+j*21;halo(c,x,5,9,'#ff8c4b7f')}
+     c.restore()
+    }
+    const edges=new WeakMap();
+    function sparkle(c,x,y,size,color){
+     for(let i=1;i<=size;i++){
+      pix(c,x-i,y,1,1,color);pix(c,x+i,y,1,1,color);
+      pix(c,x,y-i,1,1,color);pix(c,x,y+i,1,1,color)
+     }
+     pix(c,x,y,1,1,'#fffdf6')
+    }
+    function starlight(c,t,star){
+     c.save();c.globalCompositeOperation='screen';
+     const shades=['#ffe2a2','#b2eaff','#ffd1e3'];
+     for(let i=0;i<86;i++){
+      const x=(i*97+12)%224,y=11+((i*31+i*i*7)%41);
+      if(Math.hypot(star.x-x,star.y-y)<12||x>164&&y>31)continue;
+      const k=.5+.5*Math.sin(t*(.7+i%7*.19)+i*2.54),col=shades[i%3];
+      c.globalAlpha=.14+.8*k;
+      if(i%6===0){halo(c,x,y,4,col+'78');sparkle(c,x,y,k>.89?2:1,col)}
+      else pix(c,x,y,1,1,col)
+     }
+     let {x,y}=star,p=.5+.5*Math.sin(t*1.55);
+     c.globalAlpha=.72+.28*p;halo(c,x,y,15,'#ffae4899');halo(c,x,y,7,'#ffe289ce');
+     for(let i=1;i<=4;i++){
+      c.globalAlpha=(1-i*.19)*(.66+.34*p);
+      for(let f of [-1,1])for(let g of [-1,1])pix(c,x+f*i,y+g*i,1,1,'#ffdb8d')
+     }
+     c.globalAlpha=1;
+     for(let j=-8;j<=8;j++){
+      let a=Math.abs(j),b=[6,2,1,1,0,0,0,0,0][a];
+      c.globalAlpha=a<5?1:Math.max(0,(7+2*p-a)/4);
+      pix(c,x-b,y+j,b*2+1,1,'#ffc55a')
+     }
+     c.globalAlpha=1;sparkle(c,x,y,4,'#fff6bb');pix(c,x-1,y-1,3,3,'#fffef4');
+     c.restore()
+    }
+    function surprise(c,t){
+     c.save();c.translate(186,100);
+     const r=(x,y,w,h,k)=>pix(c,x,y,w,h,k);
+     r(-6,0,13,1,'#72527b');r(-5,-9,11,9,'#981638');r(-5,-7,9,7,'#e33353');
+     r(-6,-10,13,3,'#ff6371');r(-6,-10,13,1,'#ffad97');
+     r(-1,-10,3,10,'#ffbe3f');r(0,-10,1,10,'#fff59a');
+     for(let d of [-1,1]){r(3*d-1,-13,3,1,'#fff1a0');r(4*d,-12,1,2,'#ffa938');r(2*d-1,-11,3,1,'#ffda55')}
+     r(-1,-12,3,2,'#ffdd66');
+     c.globalAlpha=.5+.5*Math.sin(t*2);sparkle(c,6,-12,1,'#ffde83');c.restore()
+    }
+    function crisp(c,s,x,y){
+     if(!edges.has(s)){
+      let b=makeCanvas(s.width+2,s.height+2);
+     let g=b.getContext('2d');if(!g){c.drawImage(s,x,y);return}
+     for(let [i,j] of [[1,0],[0,1],[2,1],[1,2]])g.drawImage(s,i,j);
+     g.globalCompositeOperation='source-in';g.fillStyle='#39243f';g.fillRect(0,0,b.width,b.height);
+     g.globalCompositeOperation='source-over';g.filter='contrast(110%) saturate(118%)';g.drawImage(s,1,1);edges.set(s,b)
+     }
+     c.drawImage(edges.get(s),x-1,y-1)
+    }
+    function breath(c,t,cats){
+     c.save();
+     cats.forEach((o,i)=>{
+     if(o.state==='walk')return;
+     const a=(t+i*.78)%3;
+     if(a>1.5)return;
+     let x=o.x+o.dir*(6+a*4),y=groundY+o.y-(o.state==='sleep'?4:o.kind==='kitten'?8:11)-a*5;
+     c.globalAlpha=.48*(1-a/1.5);
+     pix(c,x,y,2+Math.round(a),1,'#fffffe');pix(c,x+1,y-1,1,1,'#fff8e4')
+     });
+     c.restore()
+    }
+    function layout(){
+      const height=Math.min(H,Math.round(W*.64));
+      const width=Math.min(W,Math.round(height*2.65));
+      const left=Math.round((W-width)*.58);
+      return {width,height,left,top:groundY-Math.round(height*99/106)};
+    }
+    function position(){
+      const label=document.getElementById('winter-gift');
+      if(label)label.hidden=!ev.yilbasi;
+      if(!ev.yilbasi)return;
+      const {left,top,width,height}=layout();
+      ourStar={x:left+width*star.x/224,y:top+height*star.y/106};
+      if(label){
+        label.style.left=((left+width*186.5/224)*100/W)+'%';
+        label.style.top=((top+height*84/106)*100/H)+'%';
       }
     }
-    ctx.globalAlpha = 1;
-  }
-
-  // Yılbaşı gecesi arada bir: Noel Baba kızağıyla gökten süzülerek iner, tepelerin üstünden geçip yeniden yükselir.
-  // Önde kırmızı burunlu geyik, arkasında yere dökülen parıltılar. Odakta ve "hareketi azalt" açıkken gelmez.
-  function drawSanta(dt) {
-    if (!ev.yilbasi) { santa = null; return; }
-    if (!santa) {
-      if (night < 0.45 || mode === 'focus' || reducedMotion) return;
-      nextSanta -= dt;
-      if (nextSanta > 0) return;
-      nextSanta = U.rand(150, 300);
-      santa = { u: 0, dir: Math.random() < 0.5 ? 1 : -1, dur: U.rand(9, 11), low: Math.round(U.rand(horizon * 0.42, horizon * 0.58)), trail: 0 };
+    function draw(sky,dt){
+      if(!layer){layer=makeCanvas(224,106);brush=layer.getContext('2d')}
+      if(!brush)return;
+      const {left,top,width,height}=layout(),t=reducedMotion?0:time;
+      const c=brush;
+      c.clearRect(0,0,224,106);
+      if(sky){
+        if(night>.02){
+          c.globalAlpha=night;aurora(c,t);starlight(c,t,star);c.globalAlpha=1;
+          if(night>.45 && mode!=='focus' && !reducedMotion){
+            flightTime+=dt;occasionalFlight(c,flightTime)
+          }
+        }
+      }else{
+        cottage(c,t,night,true);
+        fir(c);
+        garland(c,t,tree,home);
+        c.drawImage(SP.ybYildiz,182,35);
+        snowbank(c,t);
+        softLights(c,t);
+        surprise(c,t);
+        ctx.fillStyle='#6979a7';
+        ctx.fillRect(0,groundY,W,H);
+        for(const [x,w] of [[0,left],[left+width,W-left-width]]){
+          if(w>0)ctx.drawImage(layer,x?223:0,94,1,12,x,top+Math.floor(height*94/106),w,Math.ceil(height*12/106));
+        }
+      }
+      if(left>0){
+        const fade=c.createLinearGradient(0,0,224,0);
+        fade.addColorStop(0,'transparent');fade.addColorStop(.08,'black');
+        fade.addColorStop(.94,'black');fade.addColorStop(1,'transparent');
+        c.save();c.beginPath();c.rect(0,0,224,94);c.clip();
+        c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(0,0,224,94);c.restore();
+      }
+      ctx.save();ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(layer,left,top,width,height);ctx.restore();
     }
-    santa.u += dt / santa.dur;
-    if (santa.u >= 1) { santa = null; return; }
-    const { u, dir } = santa, span = W + 80;
-    const sx = Math.round(dir > 0 ? -40 + span * u : W + 26 - span * u);
-    const sy = Math.round(-14 + (santa.low + 14) * Math.sin(Math.PI * u) + Math.sin(time * 5) * 0.8);
-    const k = Math.floor(time * 8) % 2, f = dir > 0 ? 0 : 1;
-    const gx = dir > 0 ? sx + 17 : sx - 15, gy = sy - 3 + k;
-    // koşum ipi
-    const ax = dir > 0 ? sx + 11 : sx + 2, bx = dir > 0 ? gx + 1 : gx + 10, ay = sy + 6, by = gy + 5;
-    ctx.globalAlpha = 1; ctx.fillStyle = '#d9b98a';
-    const n = Math.abs(bx - ax);
-    for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(ax + ((bx - ax) * i) / n), Math.round(ay + ((by - ay) * i) / n), 1, 1);
-    ctx.drawImage(SP.kizak[f], sx, sy);
-    ctx.drawImage(SP.geyik[f][k], gx, gy);
-    // Rudolph'un burnu
-    const nx = dir > 0 ? gx + 11 : gx, ny = gy + 3;
-    ctx.globalAlpha = (0.25 + 0.2 * Math.sin(time * 6)) * Math.max(0.4, night); disc(ctx, nx, ny, 2, '#ff6b6b');
-    ctx.globalAlpha = 1;
-    santa.trail += dt;
-    if (santa.trail > 0.07) {
-      santa.trail = 0;
-      emit('spark', dir > 0 ? sx : sx + 13, sy + 8, -dir * U.rand(4, 10), U.rand(-8, 2), U.rand(0.5, 0.9), Math.random() < 0.6 ? '#ffd84d' : '#ffffff');
-    }
-  }
-
+    return {draw,position,crisp,breath,toggle(){lightsOn=!lightsOn}};
+  })();
   const LEAF_COLS = ['#e07a2e', '#c7472f', '#f0b13c'], PETAL_COLS = ['#ffc4dc', '#ffd9e8', '#ffffff'], FW_COLS = ['#ff5d6c', '#ffd84d', '#5fd3a3', '#6cc4ff', '#c49bff', '#ffffff'];
   function seasonFx(dt) {
     const wet = fx.rain || fx.storm;
@@ -2367,13 +2512,14 @@ const Scene = (() => {
     drawShooting(dt);
     drawSunMoon();
     drawClouds(dt);
-    drawSanta(dt);
+    if(ev.yilbasi)winter.draw(true,dt);
     ctx.drawImage(landCv, 0, landTop);
+    if(ev.yilbasi)winter.draw(false,dt);
     drawFog();
     drawDeco();
     drawFlies(dt);
     updateLilies(dt);
-    drawLilies(false);
+    if(!ev.yilbasi)drawLilies(false);
     seasonFx(dt);
     updateLuna(dt);
     updateYarn(dt);
@@ -2383,7 +2529,8 @@ const Scene = (() => {
     drawYarn();
     drawFriends();
     drawLuna();
-    drawLilies(true);
+    if(!ev.yilbasi)drawLilies(true);
+    else if(!reducedMotion)winter.breath(ctx,time,[L,...friends]);
     drawParticles(dt);
     drawWeather(dt);
 
@@ -2446,6 +2593,7 @@ const Scene = (() => {
     const x = (ev.clientX - rect.left) / scale, y = (ev.clientY - rect.top) / scale;
     if (!inStar(x, y)) return;
     sparkles(ourStar.x, ourStar.y, 10);
+    if(ev.yilbasi)winter.toggle();
     onStar();
   }
   function hit(ev) {

@@ -6,6 +6,16 @@
 
 const SURUMLER = /*SURUMLER*/[
 {
+  "surum": "2.15.3",
+  "tarih": "2026-12-20",
+  "baslik": "Yıldızların altında",
+  "notlar": [
+    "🎄 Karlı yamaca ışıklı bir ev, süslü bir çam ve altı hediye geldi. Kırmızı kutunun sürprizi yakında açıklanacak.",
+    "✨ Gece Kuzey Yıldızı’na dokununca evin ışıkları değişiyor. Noel Baba ara sıra gökyüzünden geçiyor.",
+    "🐾 Luna, Vesper ve Güçlü’nün çizgileri karda daha belirgin. Soğukta nefeslerini bile görebilirsin."
+  ]
+},
+{
   "surum": "2.15.2",
   "tarih": "2026-12-20",
   "baslik": "Her yer yılbaşı",
