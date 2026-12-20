@@ -98,7 +98,7 @@ const Store = (() => {
       timerVibration: 'double',
       notify: false,
       studyReminders: true,
-      miniTheme: 'cream',
+      miniTheme: 'cream', // cream | lavender | sage | rose | midnight | yilbasi
       focusMode: true,   // başlayınca sade odak ekranı
       quietFocus: true,  // odaklanırken Luna konuşmasın
       pauseOnLeave: true, // tam odak: uygulamadan çıkınca sayaç durur (izinli uygulamalar hariç)

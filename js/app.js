@@ -95,7 +95,27 @@
   // ======================================================================
   // Tema (açık / koyu / gün batımında otomatik)
   // ======================================================================
+  // 20 Aralık – 2 Ocak: Luna bir kez kendiliğinden Yılbaşı görünümüne geçer (mini pencere de). Önceki seçimler saklanır,
+  // 3 Ocak'ta geri gelir. Bu arada Ayarlar'dan başka bir görünüm seçilirse o seçim geçerli kalır ve bir daha değiştirilmez.
+  function yilbasiSezonu() {
+    const s = D().settings, d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    if (md >= 1220 || md <= 102) {
+      const sezon = String(md >= 1220 ? d.getFullYear() : d.getFullYear() - 1);
+      if (s.ybSezon === sezon) return;
+      s.ybSezon = sezon;
+      if (s.theme !== 'yilbasi') { s.ybOnceki = s.theme; s.theme = 'yilbasi'; }
+      if (s.miniTheme !== 'yilbasi') { s.ybOncekiMini = s.miniTheme || 'cream'; s.miniTheme = 'yilbasi'; }
+      save();
+      if (window.MiniTimer) MiniTimer.refreshTheme();
+    } else if (s.ybOnceki || s.ybOncekiMini) {
+      if (s.ybOnceki) { if (s.theme === 'yilbasi') s.theme = s.ybOnceki; delete s.ybOnceki; }
+      if (s.ybOncekiMini) { if (s.miniTheme === 'yilbasi') s.miniTheme = s.ybOncekiMini; delete s.ybOncekiMini; }
+      save();
+      if (window.MiniTimer) MiniTimer.refreshTheme();
+    }
+  }
   function applyTheme() {
+    yilbasiSezonu();
     const t = D().settings.theme, root = document.documentElement;
     const zambak = t === 'zambak'; // şiirdeki gece: koyu temanın üstüne kendi renkleri
     const yilbasi = t === 'yilbasi'; // kış gecesi: Noel kırmızısı, altın, kar (süsleri js/yilbasi.js)
@@ -1928,7 +1948,7 @@
     $('#set-focusmode').addEventListener('change', (e) => { D().settings.focusMode = e.target.checked; save(); renderTimer(Timer.state()); });
     document.querySelectorAll('input[name="mini-theme"]').forEach(el => el.addEventListener('change', () => {
       if (!el.checked) return;
-      D().settings.miniTheme = el.value; save(); MiniTimer.refreshTheme();
+      D().settings.miniTheme = el.value; delete D().settings.ybOncekiMini; save(); MiniTimer.refreshTheme(); // kendi seçimi
     }));
     $('#set-reminders').addEventListener('change',e=>{D().settings.studyReminders=e.target.checked;save();});
     $('#set-notify').addEventListener('change', async (e) => {
@@ -1942,7 +1962,7 @@
     $('#theme-seg').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-theme]');
       if (!b) return;
-      D().settings.theme = b.dataset.theme; save();
+      D().settings.theme = b.dataset.theme; delete D().settings.ybOnceki; save(); // kendi seçimi: yılbaşından sonra da kalır
       applyTheme(); renderSettings();
     });
     $('#set-weather').addEventListener('change', (e) => { D().settings.weather = e.target.checked; save(); refreshWeather(); });

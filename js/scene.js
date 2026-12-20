@@ -580,7 +580,7 @@ const Scene = (() => {
     kelebekB: ['.w.', '.b.'],
   };
   const BULBS = ['#ff5d6c', '#ffd84d', '#5fd3a3', '#6cc4ff', '#c49bff'];
-  // Yılbaşı (24 Aralık – 2 Ocak ve 🎄 Yılbaşı görünümü): ağacın tepesindeki koca yıldız, Güçlü'nün küçük şapkası,
+  // Yılbaşı (20 Aralık – 2 Ocak ve 🎄 Yılbaşı görünümü): ağacın tepesindeki koca yıldız, Güçlü'nün küçük şapkası,
   // gece arada gökten süzülüp inen Noel Baba'nın kızağı ve geyiği (iki adım karesi; burnu kırmızı)
   const YB = {
     yildiz: [

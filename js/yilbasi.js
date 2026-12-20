@@ -15,7 +15,8 @@
     },
     boyut() {
       const c = this.c; if (!c) return;
-      this.dpr = Math.min(2, window.devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight;
+      const de = document.documentElement || {};
+      this.dpr = Math.min(2, window.devicePixelRatio || 1); this.W = window.innerWidth || de.clientWidth || 0; this.H = window.innerHeight || de.clientHeight || 0;
       c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr);
       const n = Math.round(Math.min(110, Math.max(36, (this.W * this.H) / 9000)));
       while (this.taneler.length < n) this.taneler.push(this.yeni(true));
@@ -26,6 +27,7 @@
       const dt = this.son && t ? Math.min(0.05, (t - this.son) / 1000) : 0;
       this.son = t;
       const g = this.g, W = this.W, H = this.H;
+      if (!g) return;
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       g.fillStyle = '#ffffff';
@@ -39,7 +41,7 @@
     },
     durmali: () => document.hidden || azHareket() || document.body.classList.contains('focusing'),
     baslat() {
-      if (!this.c || this.calisiyor || this.durmali()) return;
+      if (!this.c || this.calisiyor || this.durmali() || typeof requestAnimationFrame !== 'function') return;
       this.calisiyor = true; this.son = 0;
       const d = (t) => {
         if (!this.calisiyor || !this.c) return;

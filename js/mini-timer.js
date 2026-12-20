@@ -8,7 +8,15 @@ const MiniTimer = (() => {
     lavender: {name:'Lavanta',bg:'#f4efff',panel:'#ddd3ef',ink:'#38284c',muted:'#705c87',track:'#ddd2ed',accent:'#9474bb'},
     sage: {name:'Adaçayı',bg:'#edf5ed',panel:'#cfdfcf',ink:'#293e30',muted:'#546e5b',track:'#d1dfd2',accent:'#719477'},
     rose: {name:'Gül kurusu',bg:'#fff0f2',panel:'#efd0d7',ink:'#542d3a',muted:'#8b5b6b',track:'#eed3dc',accent:'#b87b91'},
-    midnight: {name:'Gece mavisi',bg:'#1c263b',panel:'#27344c',ink:'#f6ebdc',muted:'#b7c4dc',track:'#3a4863',accent:'#d6ae79'}
+    midnight: {name:'Gece mavisi',bg:'#1c263b',panel:'#27344c',ink:'#f6ebdc',muted:'#b7c4dc',track:'#3a4863',accent:'#d6ae79'},
+    yilbasi: {name:'Yılbaşı',bg:'#0b1a3a',panel:'#13294f',ink:'#fff6e6',muted:'#bccbe8',track:'#23407a',accent:'#ffd56b'}
+  };
+  const YB_ISIK=['#ff5d6c','#ffd84d','#5fd3a3','#6cc4ff','#ff9bd0'];
+  const ikiSaniye=()=>Math.floor(Date.now()/1000)%2; // ışıklar saniyede bir sırayla yanar
+  const isilti=(g,x,y,r,c)=>{ // yanan ampulün/yıldızın yumuşak ışığı
+    if(!g.createRadialGradient)return;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c+'b0');gr.addColorStop(1,c+'00');
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
   };
   const palette = () => themes[Store.data.settings?.miniTheme] || themes.cream;
   let family=null, lastCanvas=null;
@@ -51,6 +59,31 @@ const MiniTimer = (() => {
         g.strokeStyle='#859178';g.lineWidth=2;g.beginPath();g.moveTo(x,237);g.lineTo(x-6,193+i%2*9);g.stroke();
         for(let j=0;j<4;j++){dot(x-8-j,200+j*6+i%2*9,3.7,'#b6a0d0');dot(x-1-j,203+j*6+i%2*9,3.7,'#9476b4');}
       });
+    } else if(kind==='yilbasi') {
+      // kar taneleri (her açılışta aynı yerde), karlı zemin, sağ altta yıldızlı çam ve hediyeler
+      [[258,10],[318,6],[392,14],[452,7],[522,12],[600,8],[634,44],[628,118],[492,190],[536,178],[240,214],[8,232],[226,96],[5,70],[226,30],[470,236]]
+        .forEach(([x,y],i)=>dot(x,y,i%3?1.5:2.3,'#e3ecff'));
+      g.fillStyle='#e9f1ff';g.beginPath();g.moveTo(232,240);
+      for(let x=232;x<=640;x+=8)g.lineTo(x,236-Math.sin(x*.09)*1.6-(x>540?2:0));
+      g.lineTo(640,240);g.closePath();g.fill();
+      const tx=594,base=236,yanik=ikiSaniye();
+      g.fillStyle='#6b4426';g.fillRect(tx-3,base-9,6,9);
+      [[base-50,base-33,12],[base-41,base-21,18],[base-31,base-8,24]].forEach(([top,bot,hw])=>{
+        g.fillStyle='#1d6a44';g.beginPath();g.moveTo(tx,top);g.lineTo(tx+hw,bot);g.lineTo(tx-hw,bot);g.closePath();g.fill();
+        g.fillStyle='#2b8a57';g.beginPath();g.moveTo(tx,top);g.lineTo(tx,bot);g.lineTo(tx-hw,bot);g.closePath();g.fill();
+        g.fillStyle='#f2f6ff';g.beginPath();g.moveTo(tx-hw,bot);g.quadraticCurveTo(tx,bot-6,tx+hw,bot);g.quadraticCurveTo(tx,bot-2,tx-hw,bot);g.fill(); // dalda kar
+      });
+      [[-8,base-25],[8,base-28],[-14,base-13],[3,base-15],[16,base-12],[-3,base-37],[5,base-43]].forEach(([x,y],i)=>{
+        const c=YB_ISIK[i%YB_ISIK.length];
+        if((i+yanik)%2)isilti(g,tx+x,y,7,c);
+        dot(tx+x,y,2.5,c);
+      });
+      isilti(g,tx,base-53,12,'#ffd56b');
+      star(tx,base-53,8,'#ffd56b');
+      [[tx-40,base-14,15,14,'#e8414e','#ffd84d'],[tx+26,base-11,12,11,'#6cc4ff','#ffffff'],[tx-24,base-9,10,9,'#ffd84d','#e8414e']].forEach(([x,y,w,h,c,s])=>{
+        g.fillStyle=c;g.fillRect(x,y,w,h);g.fillStyle=s;g.fillRect(x+w/2-1.5,y,3,h);g.fillRect(x,y+h/2-1.5,w,3);
+        g.fillRect(x+w/2-5,y-3,4,3);g.fillRect(x+w/2+1,y-3,4,3);
+      });
     } else if(kind==='rose') {
       [[524,204],[568,220],[605,198]].forEach(([x,y])=>{
         g.fillStyle='#c88c9e';g.beginPath();g.moveTo(x,y+9);g.bezierCurveTo(x-20,y-3,x-7,y-15,x,y-5);g.bezierCurveTo(x+7,y-15,x+20,y-3,x,y+9);g.fill();
@@ -63,6 +96,39 @@ const MiniTimer = (() => {
       star(530,204,5,'#cda57d');star(505,227,3,'#cda57d');
     }
     g.restore();
+  }
+  // Yılbaşı: uyuyan ailenin resmine eklenen süsler (resmin kendisi değişmez, üstüne çizilir):
+  // kedilere Noel şapkası, çerçevenin üstünde kar, altında yanıp sönen ışık ipi
+  function resimSusu(g) {
+    const sapka=(x,y,w,h,aci)=>{ // (x,y): şapkanın alt kenarının ortası; aci: başın eğimi
+      g.save();g.translate(x,y);g.rotate(aci);
+      g.fillStyle='#d93445';g.beginPath();g.moveTo(-w/2,0);
+      g.quadraticCurveTo(-w*.2,-h*.95,w*.18,-h);g.quadraticCurveTo(w*.5,-h*.92,w*.62,-h*.55);
+      g.quadraticCurveTo(w*.38,-h*.6,w/2,0);g.closePath();g.fill();
+      g.fillStyle='#b32637';g.beginPath();g.moveTo(w*.1,0);g.quadraticCurveTo(w*.28,-h*.55,w*.52,-h*.6);g.quadraticCurveTo(w*.36,-h*.5,w/2,0);g.closePath();g.fill();
+      g.fillStyle='#fbf8f2';g.beginPath();g.roundRect(-w/2-2,-4,w+4,8,4);g.fill();
+      g.beginPath();g.arc(w*.62,-h*.55,4.2,0,Math.PI*2);g.fill();
+      g.restore();
+    };
+    sapka(93,62,52,34,-.45);   // Vesper (siyah)
+    sapka(158,77,38,27,.42);   // Luna (beyaz)
+    sapka(133,121,30,20,.4);   // yavru Güçlü
+    // ışık ipi: çerçevenin üst kenarından sarkar
+    const yanik=ikiSaniye(),yAt=(x)=>24+6*Math.sin(Math.PI*((x-16)/100));
+    g.strokeStyle='#3a2f2a';g.lineWidth=1.2;g.beginPath();
+    for(let x=16;x<=216;x+=4)x===16?g.moveTo(x,yAt(x)):g.lineTo(x,yAt(x));
+    g.stroke();
+    for(let x=22,i=0;x<214;x+=15,i++){
+      const c=YB_ISIK[i%YB_ISIK.length],y=yAt(x)+4;
+      if((i+yanik)%2)isilti(g,x,y,8,c);
+      g.fillStyle='#3a2f2a';g.fillRect(x-1,y-4,2,2);
+      g.fillStyle=c;g.beginPath();g.ellipse(x,y,2.6,3.4,0,0,Math.PI*2);g.fill();
+    }
+    // çerçevenin üstünde kar
+    g.fillStyle='#f4f8ff';g.beginPath();g.moveTo(14,18);
+    for(let x=14;x<=206;x+=12)g.quadraticCurveTo(x+6,12-(x%24?2:0),x+12,18);
+    g.lineTo(218,13);g.quadraticCurveTo(116,6,14,13);g.closePath();g.fill();
+    [[30,19,3],[66,20,2.5],[104,19,3.2],[150,20,2.4],[190,19,3]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();});
   }
   function render(canvas) {
     lastCanvas=canvas;
@@ -80,6 +146,7 @@ const MiniTimer = (() => {
       g.save();g.beginPath();g.roundRect(12,14,208,212,18);g.clip();
       g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
       g.drawImage(picture,12,16,208,208);g.restore();
+      if(theme===themes.yilbasi)resimSusu(g);
     } else {
       g.font='22px system-ui';g.fillStyle=theme.muted;g.fillText('Luna ve ailesi',36,120);
     }
