@@ -1,12 +1,12 @@
 /* Luna hesap makinesi — temalar. "ay" (Ay Işığı, olağan) ve "yilbasi" (Yılbaşı).
-   Yılbaşı Luna'nın kendi yılbaşıyla aynı günlerde kendiliğinden gelir (js/takvim.js: 24 Aralık – 2 Ocak); ?tema=yilbasi ile
+   Yılbaşı, Luna'nın yılbaşı süslü sahnesiyle aynı günlerde kendiliğinden gelir (js/scene.js: 20 Aralık – 2 Ocak); ?tema=yilbasi ile
    her gün denenebilir. Süsler Luna'nın çizimlerinden: Noel şapkası, hediyeler, ip ışıklarının renkleri (hesap-kediler.js).
    Yalnızca görünüş değişir: tuşlar, hesap ve fotoğraf okuma aynıdır. Kar, sekme görünmezken ve "hareketi azalt" seçiliyken durur. */
 (function (kok) {
   function hangiTema(istenen, tarih = new Date()) {
     if (istenen === 'yilbasi' || istenen === 'ay') return istenen;
     const ay = tarih.getMonth() + 1, gun = tarih.getDate();
-    return (ay === 12 && gun >= 24) || (ay === 1 && gun <= 2) ? 'yilbasi' : 'ay';
+    return (ay === 12 && gun >= 20) || (ay === 1 && gun <= 2) ? 'yilbasi' : 'ay';
   }
   const azHareket = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

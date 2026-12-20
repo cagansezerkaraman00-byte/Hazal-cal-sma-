@@ -6,6 +6,16 @@
 
 const SURUMLER = /*SURUMLER*/[
 {
+  "surum": "2.15.1",
+  "tarih": "2026-12-20",
+  "baslik": "Yılbaşı süsleri erken geldi",
+  "notlar": [
+    "🎄 20 Aralık'tan 2 Ocak'a kadar sahne her temada süslü: koca yıldızlı çam ağacı ve altında hediyeler, Noel şapkalı kediler, ışıklı ev.",
+    "❄️ Karlı lacivert renkler ve yağan kar için Ayarlar → Görünüm'den 🎄 Yılbaşı'yı seçebilirsin.",
+    "🔧 Luna artık sitedeki ayrı sayfaları kendine çevirmiyor; güvenli onarım sayfası gerektiğinde gerçekten açılıyor."
+  ]
+},
+{
   "surum": "2.15",
   "tarih": "2026-12-19",
   "baslik": "Yılbaşı geldi",

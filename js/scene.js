@@ -933,15 +933,17 @@ const Scene = (() => {
     const yb = document.documentElement.dataset.tema === 'yilbasi'; // Ayarlar → Görünüm → 🎄 Yılbaşı
     if (dk !== dayKey || yb !== ybTema) {
       // gün değişti (ya da yılbaşı görünümü açıldı/kapandı): mevsim ve özel günler yeniden
-      const ybDegisti = yb !== ybTema;
+      const ybDegisti = yb !== ybTema, susluydu = !!ev.yilbasi;
       dayKey = dk; ybTema = yb;
       const ns = window.Takvim ? Takvim.season(date) : 'yaz';
       events = window.Takvim ? Takvim.events(date) : [];
       ev = {};
       for (const e of events) ev[e.key] = e;
-      // görünüm yalnızca sahneyi süsler; özel gün sayılmaz (Luna'nın tebriği today() ile gerçek günlere bakar)
-      if (yb && !ev.yilbasi) ev.yilbasi = { key: 'yilbasi', name: 'Yeni yıl', emoji: '🎄', fireworks: false };
-      if (ns !== season || ybDegisti) { season = ns; if (W) buildWorld(); }
+      // 20 Aralık – 2 Ocak: sahne her temada yılbaşı süslü (çam, şapkalar, ışıklı ev); Yılbaşı görünümü seçiliyse her gün.
+      // Yalnızca sahneyi süsler; özel gün sayılmaz (Luna'nın tebriği today() ile gerçek günlere bakar)
+      const md = (date.getMonth() + 1) * 100 + date.getDate();
+      if ((yb || md >= 1220 || md <= 102) && !ev.yilbasi) ev.yilbasi = { key: 'yilbasi', name: 'Yeni yıl', emoji: '🎄', fireworks: false };
+      if (ns !== season || ybDegisti || susluydu !== !!ev.yilbasi) { season = ns; if (W) buildWorld(); }
       bgDirty = true;
       if (W) applyWeather();
     }

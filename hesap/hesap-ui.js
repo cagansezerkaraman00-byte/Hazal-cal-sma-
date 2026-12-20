@@ -101,7 +101,7 @@
     let tohum = 7;
     const r = () => { tohum = (tohum * 16807) % 2147483647; return tohum / 2147483647; };
     yildiz.innerHTML = Array.from({ length: 46 }, (_, i) => `<i style="left:${(r() * 100).toFixed(1)}%;top:${(r() * 100).toFixed(1)}%;--b:${(1 + r() * 2.2).toFixed(1)}px;--g:${(r() * 6).toFixed(1)}s;${i % 7 === 0 ? '--p:1;' : ''}"></i>`).join('');
-    // tema: Luna'nın yılbaşında (24 Aralık – 2 Ocak) kendiliğinden yılbaşı; ayar.tema ile seçilebilir
+    // tema: 20 Aralık – 2 Ocak arası kendiliğinden yılbaşı; ayar.tema ile seçilebilir
     durum.tema = kok.HesapTema ? kok.HesapTema.hangiTema(ayar.tema) : 'ay';
     if (durum.tema === 'yilbasi') kok.HesapTema.yilbasi(kap);
     if (kok.HesapKediler) kok.HesapKediler.yerlestir(ekran, { yilbasi: durum.tema === 'yilbasi' });

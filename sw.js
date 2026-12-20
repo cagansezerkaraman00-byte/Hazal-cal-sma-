@@ -16,6 +16,7 @@ const FILES = [
 ];
 const SHELL = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
 const INDEX = new URL('index.html', self.registration.scope).href;
+const LUNA_SAYFASI = new Set([new URL('./', self.registration.scope).pathname, new URL(INDEX).pathname]); // Luna'nın kendi adresleri
 // Açılışı bozuk çıkmış sürümler: önbellekleri silinir, hiçbir zaman geri dönülmez.
 const BOZUK = ['2.3.4', '2.3.5', '2.3.6'];
 // Küçük kayıt defteri (Cache Storage, sayfa verilerinden ayrı): bu cihazda sorunsuz açılmış sürümler ve geri dönüş iğnesi
@@ -119,8 +120,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === location.origin) {
     // güncelleme denetimi: önbelleği atla, sunucudaki en yeni hali al
     if (url.searchParams.has('guncel')) { e.respondWith(fetch(req, { cache: 'no-store' })); return; }
-    // sayfa gezintisi (Spotify/Google dönüşündeki ?code= ve #… dahil): sürümün index.html'i
-    if (req.mode === 'navigate') {
+    // Luna'nın kendi sayfasına gezinti (Spotify/Google dönüşündeki ?code= ve #… dahil): sürümün index.html'i.
+    // Aynı sitedeki ayrı uygulamalar ve sayfalar (hesap makinesi, onarım, indirme) Luna'ya çevrilmez, kendi dosyalarıyla açılır.
+    if (req.mode === 'navigate' && LUNA_SAYFASI.has(url.pathname)) {
       e.respondWith(shellCache().then((name) => caches.match(INDEX, { cacheName: name }))
         .then((r) => r || fetch(req))
         .catch(() => caches.match(INDEX, { cacheName: VERSION }).then((r) => r || Response.error()))); // başka sürümün sayfası asla
