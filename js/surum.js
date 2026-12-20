@@ -6,6 +6,12 @@
 
 const SURUMLER = /*SURUMLER*/[
 {
+  "surum": "2.15.5",
+  "tarih": "2026-12-20",
+  "baslik": "Çamın altında",
+  "notlar": ["🎁 Çamın altındaki kırmızı kutuda küçük bir sürpriz var." ]
+},
+{
   "surum": "2.15.4",
   "tarih": "2026-12-20",
   "baslik": "Kıvrılan kuyruklar",

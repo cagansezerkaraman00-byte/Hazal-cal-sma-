@@ -262,15 +262,29 @@ a { color: var(--lav-ink); }
   box-shadow: var(--scene-shadow);
 }
 #winter-gift {
-  position:absolute; transform:translate(-50%,-100%); pointer-events:none;
+  position:absolute; transform:translate(-50%,-100%); cursor:pointer; min-height:0;
   background:#391529ed; color:#fff2c9; border:1px solid #ffc876;
   border-radius:6px; padding:3px 6px; text-align:center;
   width:max-content; max-width:30%; font:700 clamp(10px,1.35vw,13px)/1.15 system-ui;
 }
+#winter-gift::before {
+  content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  width:var(--gift-width); height:var(--gift-height);
+}
+#winter-gift:focus-visible { outline:2px solid #fff0b7; outline-offset:3px; }
 #winter-gift::after {
   content:""; position:absolute; left:50%; top:100%; transform:translateX(-50%);
   border:4px solid transparent; border-top-color:#ffc876;
 }
+.winter-letter {
+  padding:clamp(18px,5vw,32px); text-align:center; border-radius:18px;
+  color:#582137; background:radial-gradient(ellipse at top,#fffbed,#ffe0dc);
+  box-shadow:inset 0 0 0 5px #fff3df,inset 0 0 0 6px #d7a36a;
+}
+.winter-letter svg { width:104px; max-width:45%; display:block; margin:0 auto 14px; }
+.winter-letter p { margin:14px auto; font:500 clamp(17px,4vw,21px)/1.55 Georgia,serif; color:#582137; }
+.winter-letter .signature { font-style:italic; text-align:right; color:#922843; }
+.winter-letter button { border:0; border-radius:24px; padding:12px 28px; background:#882842; color:white; font-weight:bold; }
 #sky {
   position: absolute; inset: 0;
   width: 100%; height: 100%;

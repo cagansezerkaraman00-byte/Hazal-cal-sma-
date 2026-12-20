@@ -2372,6 +2372,8 @@ const Scene = (() => {
       if(label){
         label.style.left=((left+width*186.5/224)*100/W)+'%';
         label.style.top=((top+height*84/106)*100/H)+'%';
+        label.style.setProperty('--gift-width',Math.max(32,width*wrap.clientWidth/W*14/224)+'px');
+        label.style.setProperty('--gift-height',Math.max(32,height*wrap.clientHeight/H*18/106)+'px');
       }
     }
     function draw(sky,dt){

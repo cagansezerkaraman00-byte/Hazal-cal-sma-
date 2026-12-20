@@ -1033,6 +1033,23 @@
       <button class="btn soft" type="button" id="mektup-ac">Mektubu aç 💜</button>`;
     $('#mektup-ac').addEventListener('click', openMektup);
   }
+  function openWinterGift() {
+    if (!$('#modal').classList.contains('hidden')) return;
+    openModal(`<div class="winter-letter" role="document" aria-label="Hazal’a sürpriz">
+      <svg viewBox="0 0 96 54" aria-hidden="true" fill="none">
+        <path d="M48 44 Q25 43 25 24 C25 0 68 2 68 23 S33 44 33 24 S61 10 61 23 S41 35 41 24 Q41 17 50 21" stroke="#ba6271" stroke-width="2.4" stroke-linecap="round"/>
+        <path fill="#cc3652" d="M49 49C46 45 36 40 41 35Q45 31 49 36Q53 31 57 35C62 40 52 45 49 49"/>
+        <path fill="#c18a3f" d="M13 14l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM81 6l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM76 34l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+      </svg>
+      <p>Senin en çok uğraştığın şey, benim en çok hayran kaldığım şeylerden biri. O güzel spirallerin beni hep büyüledi. Şimdi biraz da ben senin hayatını kolaylaştırayım.</p>
+      <p class="signature">–Eşeğin ❤️</p>
+      <button type="button">Kapat</button>
+    </div>`, card => {
+      const close = card.querySelector('button');
+      close.addEventListener('click', () => { closeModal(); $('#winter-gift').focus({preventScroll:true}); });
+      close.focus({preventScroll:true});
+    });
+  }
   function openMektup() {
     const m = Messages.mektup;
     const partner = D().settings.partner;
@@ -2303,6 +2320,7 @@
     if (window.GAuth) GAuth.handleRedirect(); // Google dönüşü: modüller sonucu GAuth.lastReturn() ile okur
     // kaldırılan hesap eşitlemesinden kalmış olabilecek boş kayıtları bir kez temizle
     try { if (!localStorage.getItem('luna-temizlik-1')) { localStorage.removeItem('luna-sync-on'); if (window.indexedDB) indexedDB.deleteDatabase('luna-sync'); localStorage.setItem('luna-temizlik-1', '1'); } } catch (e) { /* yok say */ }
+    $('#winter-gift').addEventListener('click', openWinterGift);
     safe('Sahne', () => Scene.init($('#sky'), $('#bubble'), {
       onPoke() { Sound.meow(); say('poke'); },
       onStar() { if (!App.isFocusing()) openSiir(); },
