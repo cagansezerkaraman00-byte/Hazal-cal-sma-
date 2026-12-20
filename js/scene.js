@@ -48,18 +48,20 @@ const Scene = (() => {
       '.ooooo.ooooo.',
     ],
     tailLoafA: [
-      '....o.o.',
-      '...owowo',
-      'oooowwso',
-      'owwwwsso',
-      '.oooooo.',
+      '.....oo.',
+      '....owwo',
+      '...owwso',
+      'oowwwsso',
+      'wwwssso.',
+      'oooooo..',
     ],
     tailLoafB: [
       '........',
-      '......oo',
-      'oooooowo',
-      'owwwwsso',
-      '.oooooo.',
+      '........',
+      '.....oo.',
+      'oooowwwo',
+      'wwwsssso',
+      'ooooooo.',
     ],
     walkBody: [
       '....o..o..o........',
@@ -132,11 +134,13 @@ const Scene = (() => {
       '...ooooooooooooooooo..........',
     ],
     sitTail: [
-      '.oo..........',
-      'owwo.........',
-      'owwwooooooooo',
-      '.owwwwwwwwwso',
-      '..ooooooooooo',
+      '.oo.........',
+      'owwo........',
+      'owso........',
+      'owwsoo......',
+      '.owwwwwooooo',
+      '..osswwwwwww',
+      '...ooooooooo',
     ],
     legDown: [
       '.wwwwwo',
@@ -225,7 +229,8 @@ const Scene = (() => {
     return out.map(r=>r.join(''));
   }
   function frontRows() {
-    let rows = blank(28, 29);
+    // Kuyruk kalçanın arkasında kalır. Patileri ve başın merkezini sabit tut.
+    let rows = put(blank(30, 29), PART.sitTail, 0, 22);
     rows = put(rows, [
       '.....oooooo.....','...oowwwwwwoo...','..owwwwwwwwwwo..',
       '.owwwwwwwwwwwwo.','.owwwwwwwwwwwwo.','owwwwwwwwwwwwwwo',
@@ -233,10 +238,10 @@ const Scene = (() => {
       'owwwwwwwwwwwssso','owwwwwwwwwwsssso','owwmwwwwwwwmwssso',
       'owwmwwwwwwwmwssso','owwmwwwwwwwmwssso','.owmwwwwwwwmwsso.',
       '..oooooooooooo..'
-    ],6,12);
-    rows = put(rows, PART.sitTail,0,22,true);
-    rows = put(rows,PART.head,4,0);
-    rows = put(rows,['owwmwwowwmwwo','.ooooo.ooooo.'],7,27,true);
+    ],8,12);
+    rows = put(rows,['sss','ss'],7,26);
+    rows = put(rows,PART.head,6,0);
+    rows = put(rows,['owwmwwowwmwwo','.ooooo.ooooo.'],9,27,true);
     return rows;
   }
   function emotionPose(actor) {
@@ -263,8 +268,9 @@ const Scene = (() => {
     };
     const loaf = (tail, low) => {
       let b = blank(35, 17);
+      b = put(b, tail, 27, 11);
       b = put(b, PART.loafBody, 11, 3);
-      b = put(b, tail, 27, 11, true);
+      b = put(b, ['ss','ss'], 27, 14);
       if (!low) b = put(b, PART.ruff, 2, 12, true);
       b = put(b, PART.head, 0, low ? 2 : 0);
       b = put(b, PART.pawsLoaf, 3, 15, true);
@@ -291,20 +297,20 @@ const Scene = (() => {
     add('crouch', put(c, PART.head, 18, 4), 27.5);
     // oturuş + pati vuruşu
     const sit = (paw, px, py) => {
-      let b = blank(30, 21);
-      b = put(b, PART.sitBody, 0, 8);
-      b = put(b, paw, px, py, true);
-      b = put(b, PART.sitTail, 0, 16, true);
-      return put(b, PART.head, 8, 0);
+      let b = put(blank(36, 21), PART.sitTail, 0, 14);
+      b = put(b, PART.sitBody, 6, 8);
+      b = put(b, ['sss','ss'], 7, 18);
+      b = put(b, paw, px+6, py, true);
+      return put(b, PART.head, 14, 0);
     };
     for (const mood of ['neutral','happy','proud','angry','sad','tender','sleepy']) {
       const face = expression(frontRows(), mood);
-      add('face_' + mood, face, 13.5);
-      add('face_' + mood + 'B', eyes(face, 'blink'), 13.5);
+      add('face_' + mood, face, 15.5);
+      add('face_' + mood + 'B', eyes(face, 'blink'), 15.5);
     }
-    add('sitUp', sit(PART.legDown, 19, 15), 17.5);
-    add('playUp', sit(PART.pawUp, 21, 10), 17.5);
-    add('playSwipe', sit(PART.pawSwipe, 19, 17), 17.5);
+    add('sitUp', sit(PART.legDown, 19, 15), 23.5);
+    add('playUp', sit(PART.pawUp, 21, 10), 23.5);
+    add('playSwipe', sit(PART.pawSwipe, 19, 17), 23.5);
     for (const k of ['loafA', 'walkA', 'walkB', 'crouch', 'sitUp']) R[k + 'B'] = { rows: eyes(R[k].rows, 'blink'), hx: R[k].hx };
     return R;
   }
@@ -448,12 +454,13 @@ const Scene = (() => {
       '..oooo...oooo..',
     ],
     sitTail: [
-      '.....oo',
-      '....owo',
-      '....oso',
-      'ooooowo',
-      'owswswo',
-      '.ooooo.',
+      '......oo.',
+      '.....owwo',
+      '.....osso',
+      '....owwo.',
+      'ooowsso..',
+      'wwwwwo...',
+      'ooooo....',
     ],
     walkBody: [
       '..ooooooooooo.',
@@ -497,9 +504,10 @@ const Scene = (() => {
   };
   function kittenRows() {
     const R = {};
-    let s = blank(17, 17);
-    s = put(s, KIT.sitTail, 10, 9);
+    let s = blank(22, 17);
+    s = put(s, KIT.sitTail, 13, 10);
     s = put(s, KIT.sitBody, 1, 10);
+    s = put(s, ['sw','ww'], 14, 14);
     s = put(s, KIT.head, 1, 0);
     R.sit = { rows: s, hx: 8 };
     R.sitB = { rows: eyes(s, 'blink'), hx: 8 };
