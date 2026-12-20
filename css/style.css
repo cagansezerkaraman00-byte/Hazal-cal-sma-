@@ -2321,6 +2321,10 @@ body.siir-acik { overflow: hidden; }
 :root[data-tema="yilbasi"] .dunya-kart { background: linear-gradient(135deg, #0d2247, #17346a 60%, #3a1736); border-color: #34558f; }
 /* kartların arkasında yağan kar (js/yilbasi.js) */
 .yb-kar { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* ana sayfada kartların önünden süzülen kar: dokunmaları engellemez, alt menü (10), pencereler ve bildirimler üstte kalır */
+.yb-kar.yb-kar-on { z-index: 9; }
+body.focusing .yb-kar-on { display: none; }
+@media (prefers-reduced-motion: reduce) { .yb-kar-on { display: none; } }
 
 /* Müzik: akıcı ve hızlı his. Dokununca hafif basılma, çalan şarkıda ses çubukları, yeni kapak ve şarkı adı yumuşakça gelir,
    şarkılar yüklenirken iskelet satırlar; kaydırma kutunun içinde kalır, uzun listeler yalnızca görünen kısmı çizer. */

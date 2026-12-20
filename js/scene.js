@@ -1170,7 +1170,7 @@ const Scene = (() => {
     d.x = Math.random() * (W + 24);
     d.y = anywhere ? Math.random() * H : -2 - Math.random() * 14;
     if (fx.snow) {
-      d.v = U.rand(9, 20); d.s = Math.random() < 0.22 ? 2 : 1; d.ph = Math.random() * 6.28; d.ye = H + 2;
+      d.v = U.rand(9, 20); d.s = Math.random() < (ev.yilbasi ? 0.35 : 0.22) ? 2 : 1; d.ph = Math.random() * 6.28; d.ye = H + 2;
     } else {
       const soft = fx.rain < 1;
       d.v = soft ? U.rand(85, 115) : U.rand(150, 200);
@@ -1183,7 +1183,7 @@ const Scene = (() => {
     let it = weather.intensity;
     if (season === 'kis' && !['rain', 'drizzle', 'storm'].includes(weather.kind)) {
       if (weather.kind === 'snow') fx = WX.snow;
-      else { fx = WX.snowLight; it = 0.35; }
+      else { fx = WX.snowLight; it = ev.yilbasi ? 0.8 : 0.35; } // yılbaşında kar biraz daha sık yağar
     } else fx = WX[weather.kind] || WX.clear;
     wk = fx.k ? 0.55 + 0.45 * it : 0;
     starVis = 1 - fx.cover * (0.6 + 0.4 * it) * 0.85;

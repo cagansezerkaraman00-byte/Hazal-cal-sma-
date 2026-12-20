@@ -11,6 +11,7 @@ const SURUMLER = /*SURUMLER*/[
   "baslik": "Her yer yılbaşı",
   "notlar": [
     "🎄 20 Aralık – 2 Ocak arası Luna baştan sona Yılbaşı görünümünde: karlı lacivert gece, kartların üstünde kar, yağan kar taneleri. Önceki görünümün 3 Ocak'ta kendiliğinden geri gelir; istersen Ayarlar → Görünüm'den hemen değiştirebilirsin.",
+    "❄️ Ana sayfada kar artık kartların önünden de süzülüyor: ışıltılı taneler ve kar kristalleri, hafif bir rüzgârla. Sahnede de kar biraz daha sık yağıyor.",
     "🪟 Mini pencere de süslendi: uyuyan kedilerin başında Noel şapkası, çerçevede kar ve yanıp sönen ışıklar, köşede yıldızlı bir çam. Mini pencere renklerine 🎄 Yılbaşı eklendi."
   ]
 },
